@@ -119,6 +119,7 @@ const BASES=[['淡色','pale','png'],['標準','std','png'],['写真','seamlessp
 let baseI=+(load('base')||0)%BASES.length;BASES[baseI][1].addTo(map);
 function nextBase(){map.removeLayer(BASES[baseI][1]);baseI=(baseI+1)%BASES.length;BASES[baseI][1].addTo(map);store('base',baseI);document.getElementById('basebtn').textContent='地図：'+BASES[baseI][0];}
 L.control.zoom({position:'topleft'}).addTo(map);
+L.Popup.mergeOptions({autoPanPaddingTopLeft:[10,104],autoPanPaddingBottomRight:[10,16]});
 
 const layers={z:L.layerGroup(),W:L.layerGroup(),O:L.layerGroup()};
 const zLabels=L.layerGroup(), pLabels={W:L.layerGroup(),O:L.layerGroup()};
