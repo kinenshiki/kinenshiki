@@ -39,6 +39,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .btn{display:block;margin-top:10px;text-align:center;background:var(--navy);color:#fff!important;text-decoration:none;border-radius:8px;padding:10px 12px;font-weight:700;font-size:15px}
 .btn.card{background:#2E7D32}
 .btn.sub{background:#eef2f7;color:var(--navy)!important}
+button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
+.btn.memo{background:#FFF3C4;color:#5D4300!important}
+.btn.del{background:#fff;color:#B3261E!important;border:1px solid #E6B8B4}
+.mm{margin-top:8px;background:#FFF8DC;border-left:4px solid #F2B705;border-radius:6px;padding:7px 9px;font-size:14px;line-height:1.45;white-space:normal;word-break:break-word}
+.mm small{display:block;color:#8a7a45;font-size:11px;margin-top:3px}
+.pin.m{position:relative}
+.pin.m:after{content:'';position:absolute;left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#111;border:1px solid #fff}
+#ml{bottom:calc(env(safe-area-inset-bottom) + 92px);font-size:13px;font-weight:800;color:#5D4300;background:#FFF3C4}
+#sheet{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.4);display:none;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 10px 10px}
+.sh{background:#fff;width:100%;max-width:520px;border-radius:14px;padding:14px 14px 16px;max-height:calc(100% - 10px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.sht{font-weight:800;font-size:17px}
+.shn{color:var(--sub);font-size:12px;margin-top:2px}
+#mt{width:100%;margin-top:10px;font-size:16px;font-family:inherit;line-height:1.5;border:1px solid #c9ced6;border-radius:8px;padding:9px;resize:vertical}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1}
+.li{padding:10px 2px;border-bottom:1px solid #eee;font-size:14px;line-height:1.45}
+.li b{display:block;font-size:15px;color:var(--navy)}
+.li small{color:var(--sub);font-size:11px}
 .lbl{background:none;border:none;box-shadow:none;font-weight:800;font-size:13px;color:#1A237E;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
 .lbl:before{display:none}
 .plbl{background:rgba(255,255,255,.85);border:none;box-shadow:none;font-size:11px;padding:0 3px;border-radius:3px;color:#222}
@@ -60,7 +78,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 </div>
 <div id="res"></div>
 <button class="fab" id="loc" aria-label="現在地"><svg width="26" height="26" viewBox="0 0 24 24" fill="#444"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.99 8.99 0 0013 3.06V1h-2v2.06A8.99 8.99 0 003.06 11H1v2h2.06A8.99 8.99 0 0011 20.94V23h2v-2.06A8.99 8.99 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
+<button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="msg"></div>
+<div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const CARDS={"1-A":"17FJp5uRdRprXGp7-I_I863DCfNEifyti","1-B":"1ARb0U7Lz-BK_kHaVhU-FPLaS1PfKf5Nz","1-C":"10-IZDgB9ZNte8oeRcBh_GHL-78ZM6TqN","2-A":"1eB9kAhopyF82tugNoKzA9ecpKRGK-1Y1","2-B":"1OPDvPPKAP5upSmQVBaOuWObtYCGt27Tl","2-C":"1DUhw8q2JyHXvgFqCwWPyvATwEvKq1v0s","2-D":"1js6Yw4trJ8PbUwDzXg0Zgwjkm1rqlSsn","3-A":"1sQb7V4CGO5Qzs5NOPnrRYK48eWp-Cq6n","3-B":"1jdRAIPjAdtGa_MVVXTyXipqcSr9jeW0M","4-A":"1rtZ1Vsp8CBNiMwDnvpUi8R6x8jY4zX1l","4-B":"1GJuafnV4XobgH4dkTtnSi5qFK8y2yDR6","4-C":"1r-ZOeZj_K3pygiayfgwMcS9wcSyZ2zVR","4-D":"1quLybKFbTADA3oDC_tm11Xe1tMNpSPMq","5-A":"1gLN0Uz_rd0PZztVo21dQSzhEePPDv4gR","5-B":"1wmq9Vz3epPMM9aCQjDLPqNaYVuwaAvqx","5-C":"1qZhq_h2SDwfXGrSjUkLhBLo0QRC1ZCpg","5-D":"1AVxgQcLeuUbzYfTf5xYG1d8zraCD6xYn","5-E":"14TnfD7ux_E0dnAoBCkQ63s2ZDFmqNGB4","6-A":"1CUZh5VDbQqYYC4ZQeOTOQp7AfVNBP5Ze","6-B":"13FbvaFTeSEF6xCCtetzq6_HmQ0VRdIB_","6-C":"15TIYNM5xgrEbnbcWmpsfnAUaFetPYn3h","6-D":"1HcQMq3a2zJISU2dh8lbM9kURga7iNNlo","6-E":"1A3Qxw5svymGIDsZX2r4tDZL19SnLFoqc","7-A":"1LJFODKEcAcBq2gSI5GEsbFTSi4auwIEp","7-B":"1e-0yXiXVkbPj-vtjsdWGQDfGRU4mZ7Q_","7-C":"1VX2lFIc1FRhtCpGQHeY3Kp_BjmxgYMls","7-D":"1FtQuSLRbckn7IT448HBENiOrwecOlTv3","8-A":"1a3K9eR_5Y7g_Fi0bbhdXlRqXc1gGGa6N","8-B":"1-kp7pr6Op0WsyEMQVsTfCD5oWmOoWxXe","8-C":"1ROXQr2YOvS9kn4dZi5FYMrsf_6WS_kPW","8-D":"1OrrXQv2nRiIPsdlfqXD9dcb-8Ih8bWrZ","9-A":"1yn2A6jYMrBJXx9910t9kkOFDppH63-av","9-B":"1Nz_hWuiFMg50J2RoiFpn-a-hukDMtRug","9-C":"1EBtA0-6-jCuynsqnDndjmW8tp6_xxsgs","9-D":"15lCu4Urjsmwo1rTeM0D2MALErhfPGFbw","10-A":"1jvJbLdwIQ3D3mPKsWpNtmbzxLUWeZqiW","10-B":"19s4CTUd2NDtk0OqxIw7Na9Uq9G4fZjM8","10-C":"1mbK0xfIBbR0U_8jUipw8JLzHptZDw5i0","10-D":"1G4KllFU2Z2qH2y5b9RKsvDgkKjDzcqBO","10-E":"1PfjElZMPdglPh8LtpLQ6Vjs_2ZYEz2oR","10-F":"1hPM1CNbeZSLCg145Ps0GIino8U_7mZX9","11-A":"1sEniZRY8vQxzmEplRMGnBqIuEwSpO7q3","11-B":"1iz2aCugduBUYiNcX1hcwX47T7F0tYNge","11-C":"1-iURVlHRrrCGIN4XiydZdowBk2iRP3h1","11-D":"16-0mEQb5dsq5AoAQrfCB5RTVPRyN97xP","11-E":"1ZtYD3yvz44gbcvoU9tB3gnNCJcO7eBf8","12-A":"1YXCx6JfKS56renX-ixsCyAGptmYeA3VO","12-B":"1FY9G6SrBKdMzwEmtqBqmcynxATWQ2LeN","12-C":"1nctBoDXG7yd1KGtI0Qj8R9Z7AvkL985u","13-A":"1KAM0JhH3ZJc-eWpGTNfxlKMIt8NYg4FR","13-B":"1OI9fes1Z7NIQSYp08kile3vD4Ly7mhkf","13-C":"1mu3pLLQDLGrwYpv09iJAwErStmtRExvC","14-A":"1JY_mKELw2yE8y0MXlsHGJdr5sNLF70f8","14-B":"1TAWfS1ynDF9CDJgXQ5gxuC_QKmsiKqck","14-C":"1pe3fYbHSjulyIviKbX89hRc9DDOfjn1D","14-D":"1rbMfDHu9TiPbPKWy1RbuCl2ekMkBOECF","14-E":"1F3qTetB4ZsOOwOR_3LizwPoLZI9gFaqH","15-A":"1RxuIXu1YISp_oCHy9wWtj8f9x3uEtOML","15-B":"1LsPSz5a_6VrIXdWjvWB3zVnGXmD6iC_7","15-C":"1ySm-xoXYjjCPGFhjCetHRynDF-izHjAF","15-D":"18vTvcjfK7j7rw7I6lj2hX_pZEkR0o6Ld","15-E":"13BsxlbV0ZxpyaQOFkCkdG0CTw6KlcIlF","16-A":"17L6QW8Fy_azs0An2XmdJN_-jPsadnbf-","16-B":"1bjbYF26nJHnOjxsW_eX6kUYtFsgeHsIW","16-C":"1xA9VPuNznN2RvhN6cFRnj2BI2jd3dCty","17-A":"1vx-tLKDVB_Q3ug0dJAiEfoBgpndjH_cK","17-B":"1StMUoFnIhb1S-PYq9eIsUgm0ixBwckUl","17-C":"1bowh9YP4XsH39kfmPL4DageRBe_c9Pol","17-D":"1QoMle9uEBzbkko25TMmlBvfByPmMMB-C","18-A":"1ytTCWFmMrL5MJSwnu1269lgKW-iPPa0H","18-B":"1dMnyMFvTzObBFqvmrNQjb4wj8o0LSPw8","18-C":"1k5CK5DSsEq5I13VJJ4-PZqgom71dUefq","18-D":"1swsExb5RmQG5fg06vmC0f96ddvoow-lT","18-E":"1PWbAcMqXV8ewfIzktb26upVeLDvglzoT","19-A":"16wKdz43Z3KoQC-ZnTBV3jFHScoeHJCdJ","19-B":"1-gQpTRe1d9Q1uzQsfTZtun8v3ecouTfX","20-A":"1DD-r3mW3ormkj-wmIO9-0CLJwx_c8Jcz","20-B":"1S_srF3gH6rhMDBWJpzwyR-OVMFfffYJs","20-C":"100_4lYxUWXcXefY0Fz9rMdZZIzL9GtCg","20-D":"11QzB6ksm1ytXdTENwe7RpuSf8xSPclO4","21-A":"12ZLf9UDsf2KwWas_4NYRrxsbLXVtb0My","21-B":"10eFy8Pb4oNMPvwwOFrKROTya1yaWumVj","21-C":"1nRjfdRS-bx_Fe3IwwMFzJ3E006sDSRYo","22-A":"1hHSu1A9ewSnS-umc-RIEkqE9lDc98uSE","22-B":"1IqYjH-rX9U8KkniE4lTHRp2Zr6ESm44N","22-C":"1ORnsYohJJx3sBe527O7vqqpKEyh7Ixl3","23-A":"1xcgfTsGPVI756_NO0FJQshkDI1Q6NXAD","23-B":"1aINQVxZ0bFbHgSvvCR0CnnvCTzJPliSc","23-C":"1dA8cgWXxSAmBPSNvs7GJj6eT1Q5eiWXe","24-A":"1RHJnrnynHekJNgND2Kh7Rgos3stx_kE_","24-B":"1KOln3HwpaGZeOqP9oLe70J40Q5wUwZFX","24-C":"1QF6SlTOPO-t3wdH9T5jphvqJKyZBQ6mD","24-D":"13LtuaTSv2HBCxZUXVFnqUC3tv-OTH7cx","25-A":"1817tTq-lVNyvjcumzVPFwFftanQ8mhrs","25-B":"1GCjXlWnfqriCtOkot_yjYpd3uTGOMxAO","25-C":"1fUclsOrqiXx0aalOnkbI48CNR9zTlJt3","25-D":"1vj-tUxuT6FFnn3ChHXkIbO_rb5P6CVs0","26-A":"1dmTOm5Csj4f2z2vTCVTWNip0-U1s_nop","26-B":"1eORIgwIhcB9iAzW_cOa3dmLT4fgUCsS4","26-C":"1SJTkeDgPpEZQxxJj72y5Y5P1vSfOiECe","26-D":"1iXQ0rS48CAp1EEznpSCC2g1RhF4bquGk","26-E":"1BcY6xh4ZXaC82ROn3ma09YFaq9TeDQlS","27-A":"1hKFs29PBJpMn5N35rKncki3M29dz0ATl","27-B":"1MKOZh_Sg_qMEV9Is14hpfs_rPyUg4r--","27-C":"1Pp5jb-48U6OKTufeu92veGnx1AQX1fMT","28-A":"1J9rufwY8OCB6GEVhHvpBtDT-f2WwyVlb","28-B":"1c1uAF5FWktbcDZa1gct3bBsiRKhtqHBH","28-C":"1Og4xPVu22rvLAb_56AK7G9oJa3zjwyJi","28-D":"1SUB1L10wxa9MCiQm-ptmdFjp71EhUq9Y","29-A":"1oshdwqybSJm_TWhzka04PCFnubLvQ4t1","29-B":"10soNFsffifoQfXrZGcdyGXSGDmrRMeN2","29-C":"1GxqAYLww0Ovl5YHTUYg0WLl5x79Q07Lx","29-D":"1ljinct9coqTnWsQiojmTeIG5mYReeKHO","30-A":"1-V334ynXcMmCvhi91W3fz0amkZ4xwIMU","30-B":"1CEuWwAjyJLVC_XCZ2rO_uXYBxPwvoQcl","31-A":"1sySRBkC22pIigNALvpHxH6C8tfltY2CN","31-B":"1kKoL5Vg6cMYHDRnt3tpTJX-krzGGJdlG","31-C":"16x4qydV2OdmrtAXWGv6rYhC_P0r-p716","32-A":"1sXdV09OIoKxjyA8d2jrtFWhfjzqZYpca","32-B":"1q1sfFr6BdzThoT6ha7F6NkA3cEqvcsjC","32-C":"1UT0xry3MX7AftjmqTZv5zjvjMjZ64qmN","33-A":"14plHoL4A02tg0PYwqwVplS8S5zYIZy6O","33-B":"1vlaqHJ4M90kcvDhNrGyc5cW-FdObzw1t","33-C":"1U2uJ-MLc4y5Pn8J55ZkfO87tinIWZJjl","34-A":"1Gb_z4uhomv7nXkPCDjjVK1wYMdtCG4mn","34-B":"1A3_WCp8BjNYSjf0bE9ztIXRSe89Yrald","34-C":"1hh0lr5gWFsdWA80MMVcGaUY4eRfSBX8E","34-D":"1cPKHSm6tlft2lrHLj0eAKvJKO6R4k2pz","35-A":"16bcSo3kr1dAI2XPwU_K2eeoZfh18zYXF","35-B":"1oq8K4n8XVR3NX2b8DhNkL8gFMfZEFOBS","35-C":"1gVx6itpEDTlUpyAznqKwKvHK-FD6P9T0","35-D":"1Lt3HBh7QBDjz8FyyyxTm5u0swW7fnzlb","36-A①":"36-A:1bKWhJxYOGBKpTEOnAuSAdH54rWIqdhm5","36-A②":"36-A:1bKWhJxYOGBKpTEOnAuSAdH54rWIqdhm5","36-B①":"36-B:1MJUpcltvfg4mmlqg6-VptvodBYAon-PP","36-B②":"36-B:1MJUpcltvfg4mmlqg6-VptvodBYAon-PP","36-B③":"36-B:1MJUpcltvfg4mmlqg6-VptvodBYAon-PP","36-C①":"36-C:1vxoyjNxbn5W-n-GOzfkadY4O7hPP3wHc","36-C②":"36-C:1vxoyjNxbn5W-n-GOzfkadY4O7hPP3wHc","36-C③":"36-C:1vxoyjNxbn5W-n-GOzfkadY4O7hPP3wHc","37-A":"1yJ4RtRg9FKEnvs6hAWsqC7A3s-aXjCDU","37-B":"1xOBSLl1TPVM6Xlf-sq-TRIucQw9zDgf9","37-C":"1uXHrciMoc6TYt00zcxDTbmAk1WH-47nZ","38-A":"1BonUWBKqwuIBHFSVd0qb9BT5zQBzu_Wl","38-B":"1ict2ItUt4N2lf-DxGSde355Md2P1SgSD","38-C":"1qd0842le3qs8fanNQc-WyfF-rUh-AlIR","38-D":"1w_1RNuYZsN_2pJ9KKJleECNuor5BDceb","39-A":"186ZMQ5M28hRiZfyIQ_m6PVWb2v30Kkcv","39-B":"1I8JlLH0GR-1a563P7UkJ3_t4YrWz0SS5","39-C":"1IYpvPlVpoG7pWNI4hLjxpw_uwIo2LJmH","39-D":"13Ypn35bQaK4pZYzMAQ1_4yEVzhTCMhZH","40-A":"1E9SGPMmp4wYL3L3OWKTKNlF8patVjiBJ","40-B":"1ClG5aBQ9yBhBiKUfpc8GWsH5utZTRWfJ","40-C":"14ekCUz8jalWv-yeGP5FGbYrSHHozHwxC","40-D":"1BpvoDDqtGdmlPfkS-itu68-5tfS6Z8be","41-A":"1_tHAQBDn0iuKKD_KCbkcSDhSoIwLguEr","41-B":"1NpLLLGo4WQlbIZVxjo-Z7iWE9I0EAd6E","41-C":"1mpD1kgHYkh7P21ESSI85QgZLAiaWzYIS","42-A":"1X07LT2VsywBZ1JGRdsQWgiXTBfN2cRXR","42-B":"1_x6SoSnSeIVP__uguPb-2rgYq7LdspIQ","42-C":"1_MNzismF-XosFb6BXMK-uLa-Sbc8zxHE","42-D":"1lJC840_5PFf-52BDsQ2otcUgHKjs9mQM","43-A":"115Qx4BLfcNZCBCzPZrFCuWmKJPB_FDIH","43-B":"1RJ0Oce9HWOMZ8uTI51vlJg532sS3Lqv5","43-C":"1263LlD62nKttuzj6CQhxAer4Sr3-E2e3","44-A":"1_eFfRDo9I5VKOAieeufoBcCjk00fmn6S","44-B":"1a5_YLZ-Am68uYISlFldV1LI-V3gBOZqx","44-C":"1VDi2tMAYM6RmpW3KqTJ6tNRedObxDny6","45-A":"1hcfWSACuRWPODIi_0GUxbXSZpvVRkLGd","45-B":"1FYPjEjEZisrqT9hi9rlRrVvRVkJ7zwMI","46-A-D":"46-A:1aaJzn02YCXTHaZQkAwEr7Bj6MRRsvTzF|46-B:19oF496tIxW4carCPJWJEsxuEar94IfN9|46-C:17ZFPZF2CHrEVZqFkV_c-4xCtjkBsvRbs|46-D:1N4vqF_JmL4BwCqLjEWZMlsKOTzAWMGa1","47-A①②":"47-A:1dDV2mxQnvAcBVLmKbiOxMAHf6pL2fnyQ","47-A③":"47-A:1dDV2mxQnvAcBVLmKbiOxMAHf6pL2fnyQ","47-A④":"47-A:1dDV2mxQnvAcBVLmKbiOxMAHf6pL2fnyQ","47-B":"1KpoMNbEKPjMzxZTcREman3ALt0yEzpEu","47-C,D":"47-C:1pCFULXYpComrmRAkBoLKVSN1mrDfX36Y|47-D:1svvD0KYW5lilzNo6z4JbsHxnrTUL1C9C","48-A":"1-WzgODzMZ3dVVQYGUKgl6so63yXEqIsv","48-B":"18ZTXSBDVrmSl68Ut_zODbOnqGMpazxjT","48-C":"1HHHO1_qG2WRekxpJJsx6uiyGjRW9l8zl","48-D":"1PdjXZ2XAEg7OI8QgHU3gN0AZ3mOJ2SCD","49-A":"10CgxRrI9vvVMEKVVSdJ4zhLVlvANp1PZ","49-B":"1DVKQ2txKTeM9Seq2Jgrx9prxSbPidNx5","49-C":"1sPjFpdFNjyA-cZn4Ogn0p5oEN7qy33OG","49-D":"1lfx7CXE3hQkKRnFRsB8Vzb3u9c24KDoh","50-A":"1Vr1ZKrAK34ibmQlXzCHPdCEyRxWce0Om","50-B":"1bx0VMHBK2Csz9VutfT7wK8-vLdW8iWV8","50-C":"1TS6Sexel21JMK7Xuc1LlIKjsjLBe5Pyz","50-D":"1UelNedB8SZstBoWLhrN56_daYTmBXz3V","51-A":"1CBBzIXc5J2VdUCQQLKl4IVCvq5fXDZW9","51-B":"1NEfaML8HvqMIlZjatQRCFko5jtnYbJVH","51-C":"1HX0t0ERsX_W8xRtfC2Kmdt4jKI0PyqPb","52-A":"1f6sudX1S4S-KDi9-Eo96xts9PLXZSn-s","52-B":"1RMQTXSMtHBz-d7YNR3v8DWT6gG1sYr_M","52-C":"1XR8RaD_mNgldV-W9PMwbfV1eA7GZivym","52-D":"1g7S5MK6TGhwwsseGCOqYq4HcxKeXITS0","52-E":"1Bam-gTy-aoJVRZN9fAmdZVWM6nMuNabg","52-F":"1esB8HNmMDOdrLAhfcd-lpPNaDHXoVQ7R","52-G":"1l3rVCRhRa5XB6texhl-X6hXMlD8HTFMg","52-H":"1F3Sq0EwgksmCQy6z15H14k9X5feYht_k"};
@@ -83,6 +103,14 @@ const index=[];
 
 function cardBtns(n){const v=CARDS[n];if(!v)return '';const parts=v.split('|');return parts.map(p=>{const i=p.lastIndexOf(':');const lab=i>0?p.slice(0,i):n;const id=i>0?p.slice(i+1):p;return `<a class="btn card" href="https://drive.google.com/file/d/${id}/view">区域カード${(parts.length>1||i>0)?' '+esc(lab):''}を開く</a>`}).join('');}
 
+// 自分用のメモ（この端末の中だけに保存）
+let memos={};try{memos=JSON.parse(load('memo')||'{}')||{}}catch(e){memos={}}
+function saveMemos(){try{localStorage.setItem('chizu_memo',JSON.stringify(memos));return true}catch(e){return false}}
+const marks={};
+function mark(k){if(marks[k])marks[k](!!memos[k]);}
+function memoBox(k){const m=memos[k];return m?`<div class="mm">${esc(m.t).replace(/\n/g,'<br>')}<small>${esc(m.d)} のメモ</small></div>`:'';}
+function memoBtn(k,title){return `<button type="button" class="btn memo" data-memo="${esc(k)}" data-title="${esc(title)}">${memos[k]?'メモを直す':'メモを書く'}</button>`;}
+
 // 全体図（区域）
 D.z.forEach(([name,head,pts])=>{
   const ll=pts.map(([x,y])=>[26.2+y/1e6,127.7+x/1e6]);
@@ -91,16 +119,20 @@ D.z.forEach(([name,head,pts])=>{
   const url='https://docs.google.com/document/d/'+S13+'/edit'+(head?'#heading='+head:'');
   const cc=L.latLngBounds(ll).getCenter();
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
-  poly.bindPopup(`<div class="pp"><b>区域 ${esc(name)}</b><a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a></div>`);
+  const mk='z:'+name;
+  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${memoBtn(mk,'区域 '+name)}</div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
-  L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
-  index.push({t:'z',key:norm(name),label:'区域 '+name,sub:'全体図',ll:poly.getBounds(),open:()=>poly.openPopup(c),lay:poly});
+  const tip=L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
+  marks[mk]=has=>{tip.setContent(esc(name)+(has?'<span style="color:#E65100">●</span>':''));poly.setStyle(has?{fillColor:'#FFC107',fillOpacity:.3}:{fillColor:'#1A237E',fillOpacity:.03});};
+  mark(mk);
+  index.push({mk,t:'z',key:norm(name),label:'区域 '+name,sub:'全体図',ll:poly.getBounds(),open:()=>poly.openPopup(c),lay:poly});
 });
 
 // ワンルーム・オートロック
-function pinIcon(color){return L.divIcon({className:'',html:`<div class="pin" style="background:${color}"></div>`,iconSize:[18,18],iconAnchor:[9,18],popupAnchor:[0,-18]})}
+function pinIcon(color,m){return L.divIcon({className:'',html:`<div class="pin${m?' m':''}" style="background:${color}"></div>`,iconSize:[18,18],iconAnchor:[9,18],popupAnchor:[0,-18]})}
 const IC={W:pinIcon('#F2B705'),O:pinIcon('#2E9E4F')};
+const ICM={W:pinIcon('#F2B705',1),O:pinIcon('#2E9E4F',1)};
 ['W','O'].forEach(k=>{
   const sid=k==='W'?WS:OS, kind=k==='W'?'ワンルーム':'オートロック', col=k==='W'?'#C99700':'#2E9E4F';
   D[k].forEach(([ku,no,name,addr,lat,lng,ref,kan])=>{
@@ -108,10 +140,13 @@ const IC={W:pinIcon('#F2B705'),O:pinIcon('#2E9E4F')};
     const url=`https://docs.google.com/spreadsheets/d/${sid}/edit#gid=${gid}&range=B${row}`;
     const m=L.marker([lat,lng],{icon:IC[k]});
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-    m.bindPopup(`<div class="pp"><span class="tag" style="background:${col}">${kind}</span><b>${esc(ku)}${esc(no)} ${esc(name)}</b><div class="ad">${esc(addr)}${kan?'<br>管理人：'+esc(kan):''}</div><a class="btn" href="${url}">シートを開く</a><a class="btn sub" href="${nav}">ここまでの道順</a></div>`);
+    const mk=k+':'+ku+no+' '+name;
+    m.bindPopup(()=>`<div class="pp"><span class="tag" style="background:${col}">${kind}</span><b>${esc(ku)}${esc(no)} ${esc(name)}</b><div class="ad">${esc(addr)}${kan?'<br>管理人：'+esc(kan):''}</div>${memoBox(mk)}<a class="btn" href="${url}">シートを開く</a><a class="btn sub" href="${nav}">ここまでの道順</a>${memoBtn(mk,kind+' '+ku+no+' '+name)}</div>`);
+    marks[mk]=has=>m.setIcon(has?ICM[k]:IC[k]);
+    mark(mk);
     m.addTo(layers[k]);
     L.tooltip({permanent:true,direction:'right',offset:[6,-10],className:'plbl',interactive:false}).setLatLng([lat,lng]).setContent(esc(ku+no+' '+name)).addTo(pLabels[k]);
-    index.push({t:k,key:norm(ku+no+name),key2:norm(name),label:`${ku}${no} ${name}`,sub:kind+'　'+addr,ll:[lat,lng],open:()=>m.openPopup(),lay:m});
+    index.push({mk,t:k,key:norm(ku+no+name),key2:norm(name),label:`${ku}${no} ${name}`,sub:kind+'　'+addr,ll:[lat,lng],open:()=>m.openPopup(),lay:m});
   });
 });
 
@@ -172,6 +207,56 @@ document.getElementById('loc').addEventListener('click',()=>{
     say(err.code===1?'位置情報が許可されていません。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safariのウェブサイト」を「このAppの使用中」にしてください。':'現在地が取れませんでした。もう一度押してください。',9000);
   },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 });
+
+// メモを書く画面・メモ一覧
+const sheet=document.getElementById('sheet'),sht=document.getElementById('sht'),shb=document.getElementById('shb');
+let curPop=null;
+map.on('popupopen',e=>{curPop=e.popup;});
+map.on('popupclose',()=>{curPop=null;});
+function closeSheet(){sheet.style.display='none';shb.innerHTML='';}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet();});
+function today(){const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();}
+function memoTitle(k){const i=k.indexOf(':');const p=k.slice(0,i),r=k.slice(i+1);return (p==='z'?'区域 ':p==='W'?'ワンルーム ':'オートロック ')+r;}
+function openMemo(k,title){
+  const m=memos[k];
+  sht.textContent=title+' のメモ';
+  shb.innerHTML=`<div class="shn">このスマホの中だけに保存されます。ほかの人には見えません。</div><textarea id="mt" rows="6" placeholder="自分用のメモ"></textarea><button type="button" class="btn" id="ms">保存する</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button>${m?'<button type="button" class="btn del" id="md">メモを消す</button>':''}</div>`;
+  const ta=document.getElementById('mt');ta.value=m?m.t:'';
+  sheet.style.display='flex';
+  const done=t=>{mark(k);closeSheet();if(curPop)curPop.update();say(t,2500);};
+  document.getElementById('ms').onclick=()=>{
+    const t=ta.value.trim();
+    if(t)memos[k]={t,d:today()};else delete memos[k];
+    if(!saveMemos()){say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
+    done(t?'メモを保存しました':'メモを消しました');
+  };
+  document.getElementById('mc').onclick=closeSheet;
+  const del=document.getElementById('md');
+  if(del)del.onclick=()=>{
+    if(!del.dataset.sure){del.dataset.sure='1';del.textContent='もう一度押すと消えます';return;}
+    delete memos[k];saveMemos();done('メモを消しました');
+  };
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-memo]');if(!b)return;e.preventDefault();e.stopPropagation();openMemo(b.dataset.memo,b.dataset.title);},true);
+function memoText(){return Object.keys(memos).map(k=>'【'+memoTitle(k)+'】'+memos[k].d+'\n'+memos[k].t).join('\n\n');}
+function openList(){
+  const ks=Object.keys(memos);
+  sht.textContent='メモ一覧（'+ks.length+'件）';
+  shb.innerHTML=(ks.length?ks.map(k=>`<div class="li" data-go="${esc(k)}"><b>${esc(memoTitle(k))}</b>${esc(memos[k].t).replace(/\n/g,'<br>')}<br><small>${esc(memos[k].d)}　押すとその場所へ</small></div>`).join(''):'<div class="shn" style="margin-top:8px;font-size:14px">まだメモはありません。区域や建物を押して「メモを書く」から書けます。</div>')+(ks.length?'<button type="button" class="btn" id="mx">全部を書き出す（控えを取る）</button>':'')+'<button type="button" class="btn sub" id="mc">閉じる</button>';
+  sheet.style.display='flex';
+  document.getElementById('mc').onclick=closeSheet;
+  const mx=document.getElementById('mx');
+  if(mx)mx.onclick=()=>{
+    const txt='区域地図のメモ（'+today()+'）\n\n'+memoText();
+    const show=()=>{shb.innerHTML='<div class="shn">下の文字を長押しでコピーして、メモ帳やLINEに貼って控えにしてください。</div><textarea id="mt" rows="12" readonly></textarea><button type="button" class="btn sub" id="mc">閉じる</button>';document.getElementById('mt').value=txt;document.getElementById('mc').onclick=closeSheet;};
+    if(navigator.share){navigator.share({text:txt}).catch(()=>{});}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>say('メモを全部コピーしました。メモ帳やLINEに貼ってください。',5000),show);}
+    else show();
+  };
+}
+shb.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(!d)return;const x=index.find(x=>x.mk===d.dataset.go);if(x){closeSheet();go(x);}});
+document.getElementById('ml').addEventListener('click',openList);
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
 
 // アドレスの後ろに #37-A のように付けると、その区域・建物を開く
 function fromHash(){
