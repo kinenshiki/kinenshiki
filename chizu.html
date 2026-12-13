@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .bar{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none}
 .bar>*{pointer-events:auto}
 #q{flex:1;min-width:0;height:42px;border:none;border-radius:21px;padding:0 16px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#fff;color:#1b1b1b}
-.chips{position:fixed;left:10px;right:10px;z-index:1000;top:calc(env(safe-area-inset-top) + 58px);display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.chips{position:fixed;left:10px;right:10px;z-index:1000;top:calc(env(safe-area-inset-top) + 58px);display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{pointer-events:auto;border:none;border-radius:16px;padding:6px 9px;font-size:13px;font-weight:600;white-space:nowrap;flex:none;background:#fff;color:#555;box-shadow:0 1px 5px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
 .chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -107,7 +107,7 @@ body.marking #map{cursor:crosshair}
 .lg{font-size:11px;color:#555;margin-top:5px;line-height:1.5}
 .lg b{display:inline-block;width:11px;height:11px;border:1px solid #555;vertical-align:-1px;margin:0 3px 0 6px}
 .leaflet-control-attribution{font-size:10px}
-.leaflet-top{top:calc(env(safe-area-inset-top) + 100px)}
+.leaflet-top{top:calc(env(safe-area-inset-top) + 136px)}
 </style>
 </head>
 <body>
