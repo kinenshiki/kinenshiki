@@ -74,6 +74,8 @@ body.marking #map{cursor:crosshair}
 .btn.qk{background:#fff;color:#C2185B!important;border:2px solid #C2185B;font-size:22px;padding:6px 4px}
 .btn.qk small{display:block;font-size:12px;font-weight:700;color:#555}
 #ps{flex:1;min-width:0;width:100%;margin-top:10px;font-size:16px;font-family:inherit;border:1px solid #c9ced6;border-radius:8px;padding:9px;height:42px}
+#lk{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#lk a{background:rgba(255,255,255,.94);color:var(--navy);text-decoration:none;font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 .shh{margin-top:14px;font-weight:800;font-size:14px;color:#444;border-bottom:2px solid #eee;padding-bottom:4px}
 .lbl{background:none;border:none;box-shadow:none;font-weight:800;font-size:13px;color:#1A237E;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
 .lbl:before{display:none}
@@ -99,6 +101,7 @@ body.marking #map{cursor:crosshair}
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span>印をつける：家を押してください</span><button type="button" id="mkend">終わる</button></div>
+<div id="lk"><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a></div>
 <div id="msg"></div>
 <div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
