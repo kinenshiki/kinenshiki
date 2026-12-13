@@ -57,6 +57,24 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .li{padding:10px 2px;border-bottom:1px solid #eee;font-size:14px;line-height:1.45}
 .li b{display:block;font-size:15px;color:var(--navy)}
 .li small{color:var(--sub);font-size:11px}
+#msg{z-index:2100;pointer-events:none}
+.mk{overflow:visible}
+.mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#C2185B;border:1.5px solid #C2185B;border-radius:5px;padding:0 4px;font-size:14px;font-weight:800;line-height:19px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk i{font-style:normal;font-size:10px;vertical-align:top}
+body.marking .leaflet-interactive{pointer-events:none!important}
+body.marking .leaflet-interactive.mk,body.marking .mk span{pointer-events:auto!important}
+body.marking #map{cursor:crosshair}
+#mkb{bottom:calc(env(safe-area-inset-bottom) + 156px);font-size:18px;font-weight:800;color:#C2185B}
+#mkb.on{background:#C2185B;color:#fff}
+#mkbar{position:fixed;left:64px;right:12px;top:calc(env(safe-area-inset-top) + 100px);z-index:1000;background:#C2185B;color:#fff;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35;display:none;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#mkbar span{flex:1}
+#mkend{border:none;border-radius:8px;background:#fff;color:#C2185B;font-weight:800;font-size:14px;padding:8px 12px;font-family:inherit}
+.row3{display:flex;gap:8px}
+.row3>*{flex:1}
+.btn.qk{background:#fff;color:#C2185B!important;border:2px solid #C2185B;font-size:22px;padding:6px 4px}
+.btn.qk small{display:block;font-size:12px;font-weight:700;color:#555}
+#ps{flex:1;min-width:0;width:100%;margin-top:10px;font-size:16px;font-family:inherit;border:1px solid #c9ced6;border-radius:8px;padding:9px;height:42px}
+.shh{margin-top:14px;font-weight:800;font-size:14px;color:#444;border-bottom:2px solid #eee;padding-bottom:4px}
 .lbl{background:none;border:none;box-shadow:none;font-weight:800;font-size:13px;color:#1A237E;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
 .lbl:before{display:none}
 .plbl{background:rgba(255,255,255,.85);border:none;box-shadow:none;font-size:11px;padding:0 3px;border-radius:3px;color:#222}
@@ -78,7 +96,9 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 </div>
 <div id="res"></div>
 <button class="fab" id="loc" aria-label="現在地"><svg width="26" height="26" viewBox="0 0 24 24" fill="#444"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.99 8.99 0 0013 3.06V1h-2v2.06A8.99 8.99 0 003.06 11H1v2h2.06A8.99 8.99 0 0011 20.94V23h2v-2.06A8.99 8.99 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
+<button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
+<div id="mkbar"><span>印をつける：家を押してください</span><button type="button" id="mkend">終わる</button></div>
 <div id="msg"></div>
 <div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -107,6 +127,7 @@ function cardBtns(n){const v=CARDS[n];if(!v)return '';const parts=v.split('|');r
 let memos={};try{memos=JSON.parse(load('memo')||'{}')||{}}catch(e){memos={}}
 function saveMemos(){try{localStorage.setItem('chizu_memo',JSON.stringify(memos));return true}catch(e){return false}}
 const marks={};
+const zones=[];
 function mark(k){if(marks[k])marks[k](!!memos[k]);}
 function memoBox(k){const m=memos[k];return m?`<div class="mm">${esc(m.t).replace(/\n/g,'<br>')}<small>${esc(m.d)} のメモ</small></div>`:'';}
 function memoBtn(k,title){return `<button type="button" class="btn memo" data-memo="${esc(k)}" data-title="${esc(title)}">${memos[k]?'メモを直す':'メモを書く'}</button>`;}
@@ -120,6 +141,7 @@ D.z.forEach(([name,head,pts])=>{
   const cc=L.latLngBounds(ll).getCenter();
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
   const mk='z:'+name;
+  zones.push([name,ll]);
   poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${memoBtn(mk,'区域 '+name)}</div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
@@ -213,7 +235,7 @@ const sheet=document.getElementById('sheet'),sht=document.getElementById('sht'),
 let curPop=null;
 map.on('popupopen',e=>{curPop=e.popup;});
 map.on('popupclose',()=>{curPop=null;});
-function closeSheet(){sheet.style.display='none';shb.innerHTML='';}
+function closeSheet(){sheet.style.display='none';shb.innerHTML='';if(tmpPt){map.removeLayer(tmpPt);tmpPt=null;}}
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet();});
 function today(){const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();}
 function memoTitle(k){const i=k.indexOf(':');const p=k.slice(0,i),r=k.slice(i+1);return (p==='z'?'区域 ':p==='W'?'ワンルーム ':'オートロック ')+r;}
@@ -238,19 +260,92 @@ function openMemo(k,title){
   };
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-memo]');if(!b)return;e.preventDefault();e.stopPropagation();openMemo(b.dataset.memo,b.dataset.title);},true);
-function memoText(){return Object.keys(memos).map(k=>'【'+memoTitle(k)+'】'+memos[k].d+'\n'+memos[k].t).join('\n\n');}
+// 地図に印をつける（この端末の中だけに保存）
+let pts=[];try{pts=JSON.parse(load('pts')||'[]')||[]}catch(e){pts=[]}
+function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));return true}catch(e){return false}}
+const ptLayer=L.layerGroup(),ptMk={},STD=['／','×','ト'];
+let tmpPt=null,marking=false;
+function ptIcon(p){return L.divIcon({className:'mk',html:`<span>${esc(p.s)}${p.n?'<i>＊</i>':''}</span>`,iconSize:[0,0],iconAnchor:[0,0]});}
+function drawPt(p){if(ptMk[p.i])ptLayer.removeLayer(ptMk[p.i]);const m=L.marker([p.la,p.lo],{icon:ptIcon(p),zIndexOffset:500});m.on('click',()=>editPt(p.i));m.addTo(ptLayer);ptMk[p.i]=m;}
+function dropPt(id){if(ptMk[id]){ptLayer.removeLayer(ptMk[id]);delete ptMk[id];}}
+pts.forEach(drawPt);
+function ptRefresh(){(map.getZoom()>=15.5)?map.addLayer(ptLayer):map.removeLayer(ptLayer);}
+map.on('zoomend',ptRefresh);ptRefresh();
+function inPoly(la,lo,ll){let c=false;for(let i=0,j=ll.length-1;i<ll.length;j=i++){const a=ll[i],b=ll[j];if((a[0]>la)!==(b[0]>la)&&lo<(b[1]-a[1])*(la-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
+function zoneOf(p){const z=zones.find(z=>inPoly(p.la,p.lo,z[1]));return z?z[0]:'';}
+function zName(z){return z?'区域 '+z:'区域の外';}
+function ptGroups(){const g={};pts.forEach(p=>{const z=zoneOf(p);(g[z]=g[z]||[]).push(p);});return g;}
+function ptCount(a){const c={};a.forEach(p=>{const k=STD.includes(p.s)?p.s:'ほか';c[k]=(c[k]||0)+1;});return STD.concat('ほか').filter(k=>c[k]).map(k=>k+' '+c[k]).join('　');}
+const mkb=document.getElementById('mkb'),mkbar=document.getElementById('mkbar');
+function setMarking(on){marking=on;document.body.classList.toggle('marking',on);mkbar.style.display=on?'flex':'none';mkb.classList.toggle('on',on);if(on){map.closePopup();if(map.getZoom()<17)say('地図を拡大して、印をつけたい家を押してください。',4500);}}
+mkb.addEventListener('click',()=>setMarking(!marking));
+document.getElementById('mkend').addEventListener('click',()=>setMarking(false));
+map.on('click',e=>{
+  if(!marking)return;
+  if(map.getZoom()<17){map.setView(e.latlng,18);say('拡大しました。印をつけたい家を押してください。',3500);return;}
+  newPt(e.latlng);
+});
+function showTmp(ll){tmpPt=L.circleMarker(ll,{radius:9,color:'#C2185B',weight:3,fillColor:'#fff',fillOpacity:.9,interactive:false}).addTo(map);const p=map.latLngToContainerPoint(ll),h=map.getSize().y;if(p.y<h*0.66)map.panBy([0,p.y-h*0.76],{animate:true});}
+function newPt(ll){
+  sht.textContent='ここに印をつける';
+  shb.innerHTML='<div class="row3"><button type="button" class="btn qk" data-s="／">／<small>渡した</small></button><button type="button" class="btn qk" data-s="×">×<small>断られた</small></button><button type="button" class="btn qk" data-s="ト">ト<small>投函</small></button></div><div class="row2" style="align-items:flex-end"><input id="ps" maxlength="6" placeholder="ほかの印（例 50M・再）" autocomplete="off"><button type="button" class="btn" id="pk" style="flex:none;width:auto">これで付ける</button></div><textarea id="mt" rows="2" placeholder="ひとことメモ（なくてもよい）"></textarea><div class="shn">記号は例です。自分が分かる書き方でかまいません。このスマホの中だけに保存されます。</div><button type="button" class="btn sub" id="mc">閉じる</button>';
+  sheet.style.display='flex';
+  showTmp(ll);
+  const add=s=>{
+    s=(s||'').trim();if(!s){say('印を選ぶか、書いてください',3000);return;}
+    const p={i:Date.now().toString(36)+Math.floor(Math.random()*1e4),la:+ll.lat.toFixed(6),lo:+ll.lng.toFixed(6),s,n:document.getElementById('mt').value.trim(),d:today()};
+    pts.push(p);
+    if(!savePts()){pts.pop();say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
+    drawPt(p);closeSheet();
+  };
+  shb.querySelectorAll('.qk').forEach(b=>b.onclick=()=>add(b.dataset.s));
+  document.getElementById('pk').onclick=()=>add(document.getElementById('ps').value);
+  document.getElementById('mc').onclick=closeSheet;
+}
+function editPt(id){
+  const p=pts.find(x=>x.i===id);if(!p)return;
+  const z=zoneOf(p);
+  sht.textContent='印「'+p.s+'」';
+  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(p.d)}</div><input id="ps" maxlength="6" autocomplete="off"><textarea id="mt" rows="3" placeholder="ひとことメモ（なくてもよい）"></textarea><button type="button" class="btn" id="ms">保存する</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この印を消す</button></div>`;
+  document.getElementById('ps').value=p.s;document.getElementById('mt').value=p.n||'';
+  sheet.style.display='flex';
+  document.getElementById('ms').onclick=()=>{const s=document.getElementById('ps').value.trim();if(!s){say('印が空です',3000);return;}p.s=s;p.n=document.getElementById('mt').value.trim();savePts();drawPt(p);closeSheet();};
+  document.getElementById('md').onclick=()=>{pts=pts.filter(x=>x.i!==id);savePts();dropPt(id);closeSheet();};
+  document.getElementById('mc').onclick=closeSheet;
+}
+
+function memoText(){
+  let s=Object.keys(memos).map(k=>'【'+memoTitle(k)+'】'+memos[k].d+'\n'+memos[k].t).join('\n\n');
+  const g=ptGroups(),zs=Object.keys(g);
+  if(zs.length)s+=(s?'\n\n':'')+'■地図の印\n'+zs.map(z=>'【'+zName(z)+'】'+ptCount(g[z])+g[z].filter(p=>p.n||!STD.includes(p.s)).map(p=>'\n・'+p.s+(p.n?'：'+p.n:'')+'（'+p.d+'）').join('')).join('\n');
+  return s;
+}
 function openList(){
-  const ks=Object.keys(memos);
-  sht.textContent='メモ一覧（'+ks.length+'件）';
-  shb.innerHTML=(ks.length?ks.map(k=>`<div class="li" data-go="${esc(k)}"><b>${esc(memoTitle(k))}</b>${esc(memos[k].t).replace(/\n/g,'<br>')}<br><small>${esc(memos[k].d)}　押すとその場所へ</small></div>`).join(''):'<div class="shn" style="margin-top:8px;font-size:14px">まだメモはありません。区域や建物を押して「メモを書く」から書けます。</div>')+(ks.length?'<button type="button" class="btn" id="mx">全部を書き出す（控えを取る）</button>':'')+'<button type="button" class="btn sub" id="mc">閉じる</button>';
+  const ks=Object.keys(memos),g=ptGroups(),zs=Object.keys(g);
+  const none=t=>'<div class="shn" style="margin-top:8px;font-size:14px">'+t+'</div>';
+  sht.textContent='メモと印';
+  let h='<div class="shh">メモ（'+ks.length+'件）</div>';
+  h+=ks.length?ks.map(k=>`<div class="li" data-go="${esc(k)}"><b>${esc(memoTitle(k))}</b>${esc(memos[k].t).replace(/\n/g,'<br>')}<br><small>${esc(memos[k].d)}　押すとその場所へ</small></div>`).join(''):none('まだメモはありません。区域や建物を押して「メモを書く」から書けます。');
+  h+='<div class="shh">地図の印（'+pts.length+'個）</div>';
+  h+=zs.length?zs.map(z=>`<div class="li"${z?` data-go="z:${esc(z)}"`:''}><b>${esc(zName(z))}</b>${esc(ptCount(g[z]))}${z?'<br><small>押すとその区域へ</small>':''}<button type="button" class="btn del" data-clr="${esc(z)}">${z?'この区域の印を全部消す':'区域の外の印を全部消す'}</button></div>`).join(''):none('まだ印はありません。右下の「印」を押してから、地図の家を押すと付けられます。');
+  if(ks.length||pts.length)h+='<button type="button" class="btn" id="mx">全部を書き出す（控えを取る）</button>';
+  h+='<button type="button" class="btn sub" id="mc">閉じる</button>';
+  shb.innerHTML=h;
   sheet.style.display='flex';
   document.getElementById('mc').onclick=closeSheet;
+  shb.querySelectorAll('[data-clr]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    if(!b.dataset.sure){b.dataset.sure='1';b.textContent='もう一度押すと消えます';return;}
+    const z=b.dataset.clr;
+    pts=pts.filter(p=>{if(zoneOf(p)!==z)return true;dropPt(p.i);return false;});
+    savePts();openList();
+  });
   const mx=document.getElementById('mx');
   if(mx)mx.onclick=()=>{
     const txt='区域地図のメモ（'+today()+'）\n\n'+memoText();
     const show=()=>{shb.innerHTML='<div class="shn">下の文字を長押しでコピーして、メモ帳やLINEに貼って控えにしてください。</div><textarea id="mt" rows="12" readonly></textarea><button type="button" class="btn sub" id="mc">閉じる</button>';document.getElementById('mt').value=txt;document.getElementById('mc').onclick=closeSheet;};
     if(navigator.share){navigator.share({text:txt}).catch(()=>{});}
-    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>say('メモを全部コピーしました。メモ帳やLINEに貼ってください。',5000),show);}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>say('全部コピーしました。メモ帳やLINEに貼ってください。',5000),show);}
     else show();
   };
 }
