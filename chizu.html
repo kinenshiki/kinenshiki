@@ -104,6 +104,9 @@ const IC={W:pinIcon('#F2B705'),O:pinIcon('#2E9E4F')};
   });
 });
 
+// 最初は区域全体が入るように
+if(!location.hash){const bb=L.featureGroup(layers.z.getLayers()).getBounds();map.fitBounds(bb,{padding:[10,10]});}
+
 // 表示の切り替え（前回の状態を覚える）
 const on={z:load('z')!=='0',W:load('W')!=='0',O:load('O')!=='0'};
 function refresh(){
@@ -112,7 +115,7 @@ function refresh(){
     document.querySelector(`.chip[data-k=${k}]`).className='chip '+(on[k]?'on':'off');
   }
   const z=map.getZoom();
-  (on.z&&z>=14)?map.addLayer(zLabels):map.removeLayer(zLabels);
+  (on.z&&z>=15)?map.addLayer(zLabels):map.removeLayer(zLabels);
   for(const k of ['W','O']) (on[k]&&z>=17)?map.addLayer(pLabels[k]):map.removeLayer(pLabels[k]);
 }
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;on[k]=!on[k];store(k,on[k]?'1':'0');refresh();});
