@@ -67,7 +67,7 @@ const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s\-ー－・(
 function store(k,v){try{localStorage.setItem('chizu_'+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem('chizu_'+k)}catch(e){return null}}
 
-const map=L.map('map',{zoomControl:false,attributionControl:true,tap:true}).setView([26.258,127.757],14);
+const map=L.map('map',{zoomSnap:0.25,zoomControl:false,attributionControl:true,tap:true}).setView([26.258,127.757],14);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:18,attribution:'地理院タイル'}).addTo(map);
 L.control.zoom({position:'topleft'}).addTo(map);
 
@@ -105,7 +105,7 @@ const IC={W:pinIcon('#F2B705'),O:pinIcon('#2E9E4F')};
 });
 
 // 最初は区域全体が入るように
-if(!location.hash){const bb=L.featureGroup(layers.z.getLayers()).getBounds();map.fitBounds(bb,{padding:[10,10]});}
+if(!location.hash){const bb=L.featureGroup(layers.z.getLayers()).getBounds();map.fitBounds(bb,{padding:[4,4]});}
 
 // 表示の切り替え（前回の状態を覚える）
 const on={z:load('z')!=='0',W:load('W')!=='0',O:load('O')!=='0'};
