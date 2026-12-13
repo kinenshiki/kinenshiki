@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .btn{display:block;margin-top:10px;text-align:center;background:var(--navy);color:#fff!important;text-decoration:none;border-radius:8px;padding:10px 12px;font-weight:700;font-size:15px}
 .btn.card{background:#2E7D32}
 .btn.sub{background:#eef2f7;color:var(--navy)!important}
-.lbl{background:none;border:none;box-shadow:none;font-weight:800;font-size:13px;color:#C64A00;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
+.lbl{background:none;border:none;box-shadow:none;font-weight:800;font-size:13px;color:#1A237E;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
 .lbl:before{display:none}
 .plbl{background:rgba(255,255,255,.85);border:none;box-shadow:none;font-size:11px;padding:0 3px;border-radius:3px;color:#222}
 .plbl:before{display:none}
@@ -52,7 +52,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <div id="map"></div>
 <div class="bar"><input id="q" type="search" placeholder="区域番号・建物名で探す（例 37-A、シオン荘）" autocomplete="off"></div>
 <div class="chips" id="chips">
-  <button class="chip on" data-k="z"><i style="background:#E65100"></i>全体図</button>
+  <button class="chip on" data-k="z"><i style="background:#1A237E"></i>全体図</button>
+  <button class="chip on" id="basebtn" type="button">地図：淡色</button>
   <button class="chip on" data-k="W"><i style="background:var(--wr)"></i>ワンルーム</button>
   <button class="chip on" data-k="O"><i style="background:var(--ol)"></i>オートロック</button>
 </div>
@@ -70,7 +71,9 @@ function store(k,v){try{localStorage.setItem('chizu_'+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem('chizu_'+k)}catch(e){return null}}
 
 const map=L.map('map',{zoomSnap:0.25,zoomControl:false,attributionControl:true,tap:true}).setView([26.258,127.757],14);
-L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:18,attribution:'地理院タイル'}).addTo(map);
+const BASES=[['淡色','pale','png'],['標準','std','png'],['写真','seamlessphoto','jpg']].map(([n,id,ext])=>[n,L.tileLayer(`https://cyberjapandata.gsi.go.jp/xyz/${id}/{z}/{x}/{y}.${ext}`,{maxZoom:20,maxNativeZoom:18,attribution:'地理院タイル'})]);
+let baseI=+(load('base')||0)%BASES.length;BASES[baseI][1].addTo(map);
+function nextBase(){map.removeLayer(BASES[baseI][1]);baseI=(baseI+1)%BASES.length;BASES[baseI][1].addTo(map);store('base',baseI);document.getElementById('basebtn').textContent='地図：'+BASES[baseI][0];}
 L.control.zoom({position:'topleft'}).addTo(map);
 
 const layers={z:L.layerGroup(),W:L.layerGroup(),O:L.layerGroup()};
@@ -82,7 +85,8 @@ function cardBtns(n){const v=CARDS[n];if(!v)return '';const parts=v.split('|');r
 // 全体図（区域）
 D.z.forEach(([name,head,pts])=>{
   const ll=pts.map(([x,y])=>[26.2+y/1e6,127.7+x/1e6]);
-  const poly=L.polygon(ll,{color:'#E65100',weight:2,fillColor:'#E65100',fillOpacity:.04});
+  L.polygon(ll,{color:'#fff',weight:5,opacity:.85,fill:false,interactive:false}).addTo(layers.z);
+  const poly=L.polygon(ll,{color:'#1A237E',weight:2.2,fillColor:'#1A237E',fillOpacity:.03});
   const url='https://docs.google.com/document/d/'+S13+'/edit'+(head?'#heading='+head:'');
   const cc=L.latLngBounds(ll).getCenter();
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
@@ -124,7 +128,8 @@ function refresh(){
   (on.z&&z>=15)?map.addLayer(zLabels):map.removeLayer(zLabels);
   for(const k of ['W','O']) (on[k]&&z>=17)?map.addLayer(pLabels[k]):map.removeLayer(pLabels[k]);
 }
-document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;on[k]=!on[k];store(k,on[k]?'1':'0');refresh();});
+document.getElementById('basebtn').textContent='地図：'+BASES[baseI][0];
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='basebtn'){nextBase();return;}const k=b.dataset.k;on[k]=!on[k];store(k,on[k]?'1':'0');refresh();});
 map.on('zoomend',refresh);
 refresh();
 
