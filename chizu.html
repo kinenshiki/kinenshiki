@@ -19,8 +19,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .bar{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none}
 .bar>*{pointer-events:auto}
 #q{flex:1;min-width:0;height:42px;border:none;border-radius:21px;padding:0 16px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#fff;color:#1b1b1b}
-.chips{position:fixed;left:10px;right:10px;z-index:1000;top:calc(env(safe-area-inset-top) + 58px);display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
-.chip{pointer-events:auto;border:none;border-radius:16px;padding:7px 12px;font-size:14px;font-weight:600;background:#fff;color:#555;box-shadow:0 1px 5px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
+.chips{position:fixed;left:10px;right:10px;z-index:1000;top:calc(env(safe-area-inset-top) + 58px);display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{pointer-events:auto;border:none;border-radius:16px;padding:6px 9px;font-size:13px;font-weight:600;white-space:nowrap;flex:none;background:#fff;color:#555;box-shadow:0 1px 5px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
 .chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .chip.off{opacity:.45}
 .chip.on{color:#111}
@@ -53,9 +54,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <div class="bar"><input id="q" type="search" placeholder="区域番号・建物名で探す（例 37-A、シオン荘）" autocomplete="off"></div>
 <div class="chips" id="chips">
   <button class="chip on" data-k="z"><i style="background:#1A237E"></i>全体図</button>
-  <button class="chip on" id="basebtn" type="button">地図：淡色</button>
   <button class="chip on" data-k="W"><i style="background:var(--wr)"></i>ワンルーム</button>
   <button class="chip on" data-k="O"><i style="background:var(--ol)"></i>オートロック</button>
+  <button class="chip on" id="basebtn" type="button">地図：淡色</button>
 </div>
 <div id="res"></div>
 <button class="fab" id="loc" aria-label="現在地"><svg width="26" height="26" viewBox="0 0 24 24" fill="#444"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.99 8.99 0 0013 3.06V1h-2v2.06A8.99 8.99 0 003.06 11H1v2h2.06A8.99 8.99 0 0011 20.94V23h2v-2.06A8.99 8.99 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
