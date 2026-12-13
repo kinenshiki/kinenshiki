@@ -80,7 +80,9 @@ D.z.forEach(([name,head,pts])=>{
   const ll=pts.map(([x,y])=>[26.2+y/1e6,127.7+x/1e6]);
   const poly=L.polygon(ll,{color:'#E65100',weight:2,fillColor:'#E65100',fillOpacity:.04});
   const url='https://docs.google.com/document/d/'+S13+'/edit'+(head?'#heading='+head:'');
-  poly.bindPopup(`<div class="pp"><b>区域 ${esc(name)}</b><a class="btn" href="${url}">S-13でこの区域を確認</a></div>`);
+  const cc=L.latLngBounds(ll).getCenter();
+  const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
+  poly.bindPopup(`<div class="pp"><b>区域 ${esc(name)}</b><a class="btn" href="${url}">S-13でこの区域を確認</a><a class="btn sub" href="${znav}">ここまでの道順</a></div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
   L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
