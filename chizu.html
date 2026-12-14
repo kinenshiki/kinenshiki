@@ -95,6 +95,12 @@ body.marking #map{cursor:crosshair}
 .dr small{font-weight:600;color:#666;width:100%}
 .mk small{display:none;font-size:10px;line-height:11px;font-weight:700;text-align:center;border-top:1px solid currentColor;margin-top:1px}
 body.zd .mk small{display:block}
+.apw{position:relative;width:22px;height:22px}
+.apb{position:absolute;left:15px;top:-9px;background:#fff;border:1.5px solid;border-radius:6px;font-size:11px;font-weight:900;line-height:13px;padding:0 3px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.apl{display:none;position:absolute;left:26px;top:3px;white-space:nowrap;background:rgba(255,255,255,.95);border-radius:5px;padding:1px 4px;font-size:11px;font-weight:800;line-height:14px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.apl b{margin-right:5px}
+body.zd .apl{display:block}
+body.zd .apb{display:none}
 #mkbar #mkt i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;vertical-align:-1px;margin-left:4px}
 #mkset{border:none;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:13px;padding:8px 8px;font-family:inherit;white-space:nowrap}
 .rv{display:flex;gap:6px;margin-top:10px}.rv button{flex:1;border:1.5px solid #90A4AE;background:#fff;border-radius:16px;padding:6px 0;font-weight:800;font-family:inherit;font-size:14px}.rv button.sel{background:#37474F;color:#fff}
@@ -263,7 +269,12 @@ let rooms={};try{rooms=JSON.parse(load('rm')||'{}')||{}}catch(e){rooms={}}
 function saveRooms(){try{localStorage.setItem('chizu_rm',JSON.stringify(rooms));return true}catch(e){return false}}
 const CF={'!':'rj','~':'fg','^':'bz','%':'mt','*':'wr'};
 function parseT(T){return T.split('/').map(r=>r.split(',').map(c=>{let f='',n=1;const m=c.match(/^(.*):(\d+)$/);if(m){c=m[1];n=+m[2];}if(CF[c[0]]){f=c[0];c=c.slice(1);}return {t:c,f,s:n};}));}
-function apIcon(a,k){const n=rooms[k]&&Object.keys(rooms[k]).length;return L.divIcon({className:'',html:`<div class="ap${a.u?' u':''}${a.rj?' r':''}${n?' h':''}">${esc(a.num)}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]});}
+function apIcon(a,k){const r=rooms[k]||{},n=Object.keys(r).length;
+  const RK=['G','再','／'],rv=Object.keys(r).map(id=>({id:id.replace(/#\d+$/,''),x:r[id],k:RK.findIndex(t=>(r[id].s||'').startsWith(t))})).filter(o=>o.k>=0).sort((p,q)=>p.k-q.k||String(p.id).localeCompare(String(q.id),'ja',{numeric:true}));
+  let b='',l='';const mc=x=>{try{return mkCol(x)}catch(e){return '#C2185B'}};
+  if(rv.length){const top=rv[0],c=mc(top.x);b=`<span class="apb" style="color:${c};border-color:${c}">${esc(RK[top.k])}${rv.length>1?'+'+(rv.length-1):''}</span>`;
+    l='<span class="apl">'+rv.slice(0,6).map(o=>`<b style="color:${mc(o.x)}">${esc(o.id)}${esc(o.x.s)}</b>`).join('')+(rv.length>6?'…':'')+'</span>';}
+  return L.divIcon({className:'',html:`<div class="apw"><div class="ap${a.u?' u':''}${a.rj?' r':''}${n?' h':''}">${esc(a.num)}</div>${b}${l}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]});}
 function apTable(k){const a=AP[k],rec=rooms[k]||{},seen={};
   return '<div class="tw"><table class="rt">'+a.rows.map(r=>'<tr>'+r.map(c=>{
     if(!c.t&&!c.f)return `<td class="sp" colspan="${c.s}"></td>`;
@@ -443,6 +454,7 @@ function bindRows(own,after){
   shb.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const v=b.dataset.cc;if(v==='auto'){ST.auto=!ST.auto;saveSt();}else{ST.auto=false;if(own)own.c=v;else ST.col=v;saveSt();}refreshRows(own,after);redrawAll();});
 }
 function refreshRows(own,after){const rows=shb.querySelectorAll('.dr');if(rows[0])rows[0].outerHTML=dateRow(own?own.d:null);const r2=shb.querySelectorAll('.dr');if(r2[1])r2[1].outerHTML=colRow(own?own.c:null);bindRows(own,after);mkLabel();if(after)after();}
+setTimeout(()=>Object.keys(rooms).forEach(k=>{if(AP[k])AP[k].m.setIcon(apIcon(AP[k],k));}),0);
 const ptLayer=L.layerGroup(),ptMk={},STD=['／','×','ト','再','G'];
 let tmpPt=null,marking=false;
 function ptIcon(p){const c=mkCol(p);return L.divIcon({className:'mk',html:`<span style="color:${c};border-color:${c}">${esc(p.s)}${p.n?'<i>＊</i>':''}<small>${esc(dShort(p.d))}</small></span>`,iconSize:[0,0],iconAnchor:[0,0]});}
