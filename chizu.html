@@ -412,14 +412,18 @@ pts.forEach(drawPt);
 let hs=[];try{hs=JSON.parse(load('hs')||'[]')||[]}catch(e){hs=[]}
 function saveHs(){try{localStorage.setItem('chizu_hs',JSON.stringify(hs));return true}catch(e){return false}}
 const hsMk={};
-function hsPoly(h){const dy=4.5/111320,dx=4.5/(111320*Math.cos(h.la*Math.PI/180));return [[h.la-dy,h.lo-dx],[h.la-dy,h.lo+dx],[h.la+dy,h.lo+dx],[h.la+dy,h.lo-dx]];}
+function hsPoly(h){const w=(h.w||9)/2,d=(h.h||9)/2,r=(h.r||0)*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),my=111320,mx=111320*Math.cos(h.la*Math.PI/180);return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,y])=>[h.la+(x*sn+y*c)/my,h.lo+(x*c-y*sn)/mx]);}
 function drawHs(h){if(hsMk[h.i])ptLayer.removeLayer(hsMk[h.i]);const g=L.polygon(hsPoly(h),{color:'#5D4037',weight:2.5,dashArray:'5 3',fillColor:'#FFE0B2',fillOpacity:.95,bubblingMouseEvents:false,className:'hsx'});g.on('click',e=>{L.DomEvent.stop(e);if(marking)newPt(L.latLng(h.la,h.lo),true);else editHs(h.i);});g.addTo(ptLayer);g.bringToBack();hsMk[h.i]=g;}
 function addHouse(ll){const h={i:'h'+Date.now().toString(36),la:+ll.lat.toFixed(6),lo:+ll.lng.toFixed(6),d:today()};hs.push(h);if(!saveHs()){hs.pop();say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return null;}drawHs(h);return h;}
 function editHs(id){
   const h=hs.find(x=>x.i===id);if(!h)return;const z=zoneOf(h);
   sht.textContent='自分で描いた家';
-  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(h.d)}　このスマホの中だけにあります。印は右下の「印」を押してから、この家を押すと付けられます。</div><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この家を消す</button></div>`;
-  sheet.style.display='flex';
+  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(h.d)}　このスマホの中だけにあります。印は右下の「印」を押してから、この家を押すと付けられます。</div><div class="shh">大きさ・向きを変える（押すたびに変わります）</div><div class="row2"><button type="button" class="btn hs" data-z="s">小さく</button><button type="button" class="btn hs" data-z="b">大きく</button></div><div class="row3"><button type="button" class="btn hs" data-z="x">横に長く</button><button type="button" class="btn hs" data-z="y">縦に長く</button><button type="button" class="btn hs" data-z="r">回す</button></div><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この家を消す</button></div>`;
+  sheet.style.display='flex';sheet.style.alignItems='flex-start';
+  {const q=map.latLngToContainerPoint([h.la,h.lo]),H=map.getSize().y;map.panBy([0,q.y-H*0.82],{animate:false});}
+  shb.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=b.dataset.z;let w=h.w||9,d=h.h||9;
+    if(k==='s'){w*=0.8;d*=0.8}else if(k==='b'){w*=1.25;d*=1.25}else if(k==='x'){w*=1.2;d/=1.2}else if(k==='y'){w/=1.2;d*=1.2}else h.r=((h.r||0)+15)%180;
+    h.w=Math.min(60,Math.max(3,+w.toFixed(1)));h.h=Math.min(60,Math.max(3,+d.toFixed(1)));saveHs();drawHs(h);});
   document.getElementById('mc').onclick=closeSheet;
   document.getElementById('md').onclick=()=>{hs=hs.filter(x=>x.i!==id);saveHs();if(hsMk[id]){ptLayer.removeLayer(hsMk[id]);delete hsMk[id];}closeSheet();};
 }
@@ -457,7 +461,7 @@ function newPt(ll,noHouse){
   };
   shb.querySelectorAll('.qk').forEach(b=>b.onclick=()=>add(b.dataset.s));
   const hb=document.getElementById('hb');
-  if(hb)hb.onclick=()=>{const h=addHouse(ll);if(!h)return;hb.remove();sht.textContent='描いた家に印をつける';say('家を描きました。続けて印を選べます。',3500);};
+  if(hb)hb.onclick=()=>{const h=addHouse(ll);if(!h)return;hb.remove();sht.textContent='描いた家に印をつける';say('家を描きました。続けて印を選べます。大きさは「印」を終わってから家を押すと変えられます。',6000);};
   document.getElementById('pk').onclick=()=>add(document.getElementById('ps').value);
   document.getElementById('mc').onclick=closeSheet;
 }
