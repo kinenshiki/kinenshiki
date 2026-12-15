@@ -64,8 +64,8 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 body.marking .leaflet-interactive{pointer-events:none!important}
 body.marking .leaflet-interactive.mk,body.marking .mk span,body.marking .leaflet-interactive.hsx{pointer-events:auto!important}
 body.marking #map{cursor:crosshair}
-#ur{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 220px);z-index:1000;display:none;gap:6px}
-#ur button{height:44px;padding:0 12px;border:none;border-radius:22px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:15px;font-weight:800;color:#37474F}
+#ur{position:fixed;right:74px;bottom:calc(env(safe-area-inset-bottom) + 34px);z-index:1000;display:none;gap:6px}
+#ur button{height:40px;padding:0 11px;border:none;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.28);font-size:14px;font-weight:800;color:#37474F;white-space:nowrap}
 #ur button:disabled{color:#B0BEC5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #mkb{bottom:calc(env(safe-area-inset-bottom) + 156px);font-size:18px;font-weight:800;color:#C2185B}
 #mkb.on{background:#C2185B;color:#fff}
@@ -155,7 +155,7 @@ body.zd .apb{display:none}
 </div>
 <div id="res"></div>
 <button class="fab" id="loc" aria-label="現在地"><svg width="26" height="26" viewBox="0 0 24 24" fill="#444"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.99 8.99 0 0013 3.06V1h-2v2.06A8.99 8.99 0 003.06 11H1v2h2.06A8.99 8.99 0 0011 20.94V23h2v-2.06A8.99 8.99 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
-<div id="ur"><button type="button" id="undo" aria-label="1つ戻す">↩ 戻す</button><button type="button" id="redo" aria-label="1つ進む">↪ 進む</button></div>
+<div id="ur"><button type="button" id="undo" aria-label="1つ戻す">&#x21A9;&#xFE0E; 戻す</button><button type="button" id="redo" aria-label="1つ進む">&#x21AA;&#xFE0E; 進む</button></div>
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span id="mkt">印をつける：家を押してください</span><button type="button" id="mkset">日付・色</button><button type="button" id="mkend">終わる</button></div>
