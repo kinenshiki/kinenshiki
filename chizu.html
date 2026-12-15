@@ -64,6 +64,9 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 body.marking .leaflet-interactive{pointer-events:none!important}
 body.marking .leaflet-interactive.mk,body.marking .mk span,body.marking .leaflet-interactive.hsx{pointer-events:auto!important}
 body.marking #map{cursor:crosshair}
+#ur{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 220px);z-index:1000;display:none;gap:6px}
+#ur button{height:44px;padding:0 12px;border:none;border-radius:22px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:15px;font-weight:800;color:#37474F}
+#ur button:disabled{color:#B0BEC5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #mkb{bottom:calc(env(safe-area-inset-bottom) + 156px);font-size:18px;font-weight:800;color:#C2185B}
 #mkb.on{background:#C2185B;color:#fff}
 #mkbar{position:fixed;left:64px;right:12px;top:calc(env(safe-area-inset-top) + 100px);z-index:1000;background:#C2185B;color:#fff;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35;display:none;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
@@ -152,6 +155,7 @@ body.zd .apb{display:none}
 </div>
 <div id="res"></div>
 <button class="fab" id="loc" aria-label="現在地"><svg width="26" height="26" viewBox="0 0 24 24" fill="#444"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.99 8.99 0 0013 3.06V1h-2v2.06A8.99 8.99 0 003.06 11H1v2h2.06A8.99 8.99 0 0011 20.94V23h2v-2.06A8.99 8.99 0 0020.94 13H23v-2h-2.06zM12 19a7 7 0 110-14 7 7 0 010 14z"/></svg></button>
+<div id="ur"><button type="button" id="undo" aria-label="1つ戻す">↩ 戻す</button><button type="button" id="redo" aria-label="1つ進む">↪ 進む</button></div>
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span id="mkt">印をつける：家を押してください</span><button type="button" id="mkset">日付・色</button><button type="button" id="mkend">終わる</button></div>
@@ -266,7 +270,7 @@ const rkIcon=L.divIcon({className:'',html:'<div class="rk">拒</div>',iconSize:[
 // アパートの図（区域カードの部屋の表）。記録はこの端末の中だけに保存
 const aPts=L.layerGroup(),AP={};
 let rooms={};try{rooms=JSON.parse(load('rm')||'{}')||{}}catch(e){rooms={}}
-function saveRooms(){try{localStorage.setItem('chizu_rm',JSON.stringify(rooms));return true}catch(e){return false}}
+function saveRooms(){try{localStorage.setItem('chizu_rm',JSON.stringify(rooms));hist();return true}catch(e){return false}}
 const CF={'!':'rj','~':'fg','^':'bz','%':'mt','*':'wr'};
 function parseT(T){return T.split('/').map(r=>r.split(',').map(c=>{let f='',n=1;const m=c.match(/^(.*):(\d+)$/);if(m){c=m[1];n=+m[2];}if(CF[c[0]]){f=c[0];c=c.slice(1);}return {t:c,f,s:n};}));}
 function apIcon(a,k){const r=rooms[k]||{},n=Object.keys(r).length;
@@ -426,7 +430,7 @@ function openMemo(k,title){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-memo]');if(!b)return;e.preventDefault();e.stopPropagation();openMemo(b.dataset.memo,b.dataset.title);},true);
 // 地図に印をつける（この端末の中だけに保存）
 let pts=[];try{pts=JSON.parse(load('pts')||'[]')||[]}catch(e){pts=[]}
-function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));return true}catch(e){return false}}
+function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));hist();return true}catch(e){return false}}
 // 記録する日と色
 const COLS=['#C2185B','#E65100','#2E7D32','#1565C0','#6A1B9A','#5D4037'];
 let ST={};try{ST=JSON.parse(load('set')||'{}')||{}}catch(e){ST={}}
@@ -463,10 +467,10 @@ function dropPt(id){if(ptMk[id]){ptLayer.removeLayer(ptMk[id]);delete ptMk[id];}
 pts.forEach(drawPt);
 // 地図にない家（このスマホの中だけ）
 let hs=[];try{hs=JSON.parse(load('hs')||'[]')||[]}catch(e){hs=[]}
-function saveHs(){try{localStorage.setItem('chizu_hs',JSON.stringify(hs));return true}catch(e){return false}}
-const hsMk={};
+function saveHs(){try{localStorage.setItem('chizu_hs',JSON.stringify(hs));hist();return true}catch(e){return false}}
+const hsMk={};map.createPane('hsP').style.zIndex=450;
 function hsPoly(h){const w=(h.w||9)/2,d=(h.h||9)/2,r=(h.r||0)*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),my=111320,mx=111320*Math.cos(h.la*Math.PI/180);return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,y])=>[h.la+(x*sn+y*c)/my,h.lo+(x*c-y*sn)/mx]);}
-function drawHs(h){if(hsMk[h.i])ptLayer.removeLayer(hsMk[h.i]);const g=L.polygon(hsPoly(h),{color:'#5D4037',weight:2.5,dashArray:'5 3',fillColor:'#FFE0B2',fillOpacity:.95,bubblingMouseEvents:false,className:'hsx'});g.on('click',e=>{L.DomEvent.stop(e);if(marking)newPt(L.latLng(h.la,h.lo),true);else editHs(h.i);});g.addTo(ptLayer);g.bringToBack();hsMk[h.i]=g;}
+function drawHs(h){if(hsMk[h.i])ptLayer.removeLayer(hsMk[h.i]);const g=L.polygon(hsPoly(h),{color:'#5D4037',weight:2.5,dashArray:'5 3',fillColor:'#FFE0B2',fillOpacity:.95,bubblingMouseEvents:false,className:'hsx',pane:'hsP'});g.on('click',e=>{L.DomEvent.stop(e);if(marking)newPt(L.latLng(h.la,h.lo),true);else editHs(h.i);});g.addTo(ptLayer);hsMk[h.i]=g;}
 function addHouse(ll){const h={i:'h'+Date.now().toString(36),la:+ll.lat.toFixed(6),lo:+ll.lng.toFixed(6),d:today()};hs.push(h);if(!saveHs()){hs.pop();say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return null;}drawHs(h);return h;}
 function editHs(id){
   const h=hs.find(x=>x.i===id);if(!h)return;const z=zoneOf(h);
@@ -481,6 +485,20 @@ function editHs(id){
   document.getElementById('md').onclick=()=>{hs=hs.filter(x=>x.i!==id);saveHs();if(hsMk[id]){ptLayer.removeLayer(hsMk[id]);delete hsMk[id];}closeSheet();};
 }
 hs.forEach(drawHs);
+// 戻す・進む
+const UH=[],RH=[];let lastSnap=null,histQ=false;
+function snapNow(){return JSON.stringify({p:pts,h:hs,r:rooms});}
+function hist(){if(histQ||lastSnap===null)return;histQ=true;Promise.resolve().then(()=>{histQ=false;const n=snapNow();if(n===lastSnap)return;UH.push(lastSnap);if(UH.length>30)UH.shift();RH.length=0;lastSnap=n;urShow();});}
+function urShow(){const u=document.getElementById('ur');u.style.display=(UH.length||RH.length)?'flex':'none';document.getElementById('undo').disabled=!UH.length;document.getElementById('redo').disabled=!RH.length;}
+function urWhat(a,b){a=JSON.parse(a);b=JSON.parse(b);const w=[];if(JSON.stringify(a.p)!==JSON.stringify(b.p))w.push('印');if(JSON.stringify(a.h)!==JSON.stringify(b.h))w.push('描いた家');if(JSON.stringify(a.r)!==JSON.stringify(b.r))w.push('部屋の記録');return w.join('・')||'記録';}
+function urApply(t){const o=JSON.parse(t);
+  Object.keys(ptMk).forEach(dropPt);Object.keys(hsMk).forEach(id=>{ptLayer.removeLayer(hsMk[id]);delete hsMk[id];});
+  pts=o.p||[];hs=o.h||[];rooms=o.r||{};
+  try{localStorage.setItem('chizu_pts',JSON.stringify(pts));localStorage.setItem('chizu_hs',JSON.stringify(hs));localStorage.setItem('chizu_rm',JSON.stringify(rooms));}catch(e){}
+  lastSnap=t;hs.forEach(drawHs);redrawAll();}
+document.getElementById('undo').addEventListener('click',()=>{if(!UH.length)return;closeSheet();map.closePopup();const cur=snapNow(),prev=UH.pop();RH.push(cur);urApply(prev);urShow();say('1つ戻しました（'+urWhat(cur,prev)+'）',3000);});
+document.getElementById('redo').addEventListener('click',()=>{if(!RH.length)return;closeSheet();map.closePopup();const cur=snapNow(),nx=RH.pop();UH.push(cur);urApply(nx);urShow();say('1つ進めました（'+urWhat(cur,nx)+'）',3000);});
+lastSnap=snapNow();
 function ptRefresh(){(map.getZoom()>=15.5)?map.addLayer(ptLayer):map.removeLayer(ptLayer);}
 map.on('zoomend',ptRefresh);ptRefresh();
 function zdRefresh(){document.body.classList.toggle('zd',map.getZoom()>=18.5);}map.on('zoomend',zdRefresh);zdRefresh();
