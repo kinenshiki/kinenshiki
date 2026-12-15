@@ -40,6 +40,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .btn.card{background:#2E7D32}
 .btn.sub{background:#eef2f7;color:var(--navy)!important}
 button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
+.btn.mkz{background:var(--mc,#C2185B)}
 .btn.memo{background:#FFF3C4;color:#5D4300!important}
 .btn.del{background:#fff;color:#B3261E!important;border:1px solid #E6B8B4}
 .mm{margin-top:8px;background:#FFF8DC;border-left:4px solid #F2B705;border-radius:6px;padding:7px 9px;font-size:14px;line-height:1.45;white-space:normal;word-break:break-word}
@@ -205,7 +206,7 @@ D.z.forEach(([name,head,pts])=>{
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
   const mk='z:'+name;
   zones.push([name,ll]);
-  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${memoBtn(mk,'区域 '+name)}</div>`);
+  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a><button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
   const tip=L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
@@ -427,6 +428,7 @@ function openMemo(k,title){
     delete memos[k];saveMemos();done('メモを消しました');
   };
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mkz]');if(!b)return;e.preventDefault();e.stopPropagation();const z=zones.find(x=>x[0]===b.dataset.mkz);map.closePopup();if(z){const bd=L.latLngBounds(z[1]);map.fitBounds(bd,{padding:[30,30],animate:false});if(map.getZoom()<17)map.setView(bd.getCenter(),17,{animate:false});}setMarking(true);say('印をつけたい家を押してください。',3500);},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-memo]');if(!b)return;e.preventDefault();e.stopPropagation();openMemo(b.dataset.memo,b.dataset.title);},true);
 // 地図に印をつける（この端末の中だけに保存）
 let pts=[];try{pts=JSON.parse(load('pts')||'[]')||[]}catch(e){pts=[]}
