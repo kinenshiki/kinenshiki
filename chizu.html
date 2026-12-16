@@ -406,7 +406,8 @@ const sheet=document.getElementById('sheet'),sht=document.getElementById('sht'),
 let curPop=null;
 map.on('popupopen',e=>{curPop=e.popup;map.getContainer().classList.add('pop');});
 map.on('popupclose',()=>{curPop=null;map.getContainer().classList.remove('pop');});
-function closeSheet(){sheet.style.display='none';shb.innerHTML='';if(tmpPt){map.removeLayer(tmpPt);tmpPt=null;}}
+let shPan=0;
+function closeSheet(){sheet.style.display='none';shb.innerHTML='';if(tmpPt){map.removeLayer(tmpPt);tmpPt=null;}if(shPan){map.panBy([0,-shPan],{animate:false});shPan=0;}}
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet();});
 function today(){const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();}
 function memoTitle(k){const i=k.indexOf(':');const p=k.slice(0,i),r=k.slice(i+1);return (p==='z'?'区域 ':p==='W'?'ワンルーム ':p==='R'?'元訪問拒否 ':p==='A'?'アパート ':'オートロック ')+r;}
@@ -481,7 +482,7 @@ function editHs(id){
   sht.textContent='自分で描いた家';
   shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(h.d)}　このスマホの中だけにあります。印は右下の「印」を押してから、この家を押すと付けられます。</div><div class="shh">大きさ・向きを変える（押すたびに変わります）</div><div class="row2"><button type="button" class="btn hs" data-z="s">小さく</button><button type="button" class="btn hs" data-z="b">大きく</button></div><div class="row3"><button type="button" class="btn hs" data-z="x">横に長く</button><button type="button" class="btn hs" data-z="y">縦に長く</button><button type="button" class="btn hs" data-z="r">回す</button></div><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この家を消す</button></div>`;
   sheet.style.display='flex';sheet.style.alignItems='flex-start';
-  {const q=map.latLngToContainerPoint([h.la,h.lo]),H=map.getSize().y;map.panBy([0,q.y-H*0.82],{animate:false});}
+  {const q=map.latLngToContainerPoint([h.la,h.lo]),H=map.getSize().y;if(q.y<H*0.7){const dy=q.y-H*0.82;map.panBy([0,dy],{animate:false});shPan+=dy;}}
   shb.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=b.dataset.z;let w=h.w||9,d=h.h||9;
     if(k==='s'){w*=0.8;d*=0.8}else if(k==='b'){w*=1.25;d*=1.25}else if(k==='x'){w*=1.2;d/=1.2}else if(k==='y'){w/=1.2;d*=1.2}else h.r=((h.r||0)+15)%180;
     h.w=Math.min(60,Math.max(3,+w.toFixed(1)));h.h=Math.min(60,Math.max(3,+d.toFixed(1)));saveHs();drawHs(h);});
@@ -522,7 +523,7 @@ map.on('click',e=>{
   if(map.getZoom()<17){map.setView(e.latlng,18);say('拡大しました。印をつけたい家を押してください。',3500);return;}
   newPt(e.latlng);
 });
-function showTmp(ll){tmpPt=L.circleMarker(ll,{radius:9,color:'#C2185B',weight:3,fillColor:'#fff',fillOpacity:.9,interactive:false}).addTo(map);const p=map.latLngToContainerPoint(ll),h=map.getSize().y;if(p.y<h*0.66)map.panBy([0,p.y-h*0.76],{animate:true});}
+function showTmp(ll){tmpPt=L.circleMarker(ll,{radius:9,color:'#C2185B',weight:3,fillColor:'#fff',fillOpacity:.9,interactive:false}).addTo(map);const p=map.latLngToContainerPoint(ll),h=map.getSize().y;if(p.y<h*0.66){const dy=p.y-h*0.76;map.panBy([0,dy],{animate:false});shPan+=dy;}}
 function newPt(ll,noHouse){
   hideAge();
   sht.textContent='ここに印をつける';
