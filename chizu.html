@@ -339,7 +339,8 @@ document.addEventListener('click',e=>{
 function roomText(k){const r=rooms[k]||{};return Object.keys(r).map(id=>id.replace(/#\d+$/,'')+' '+r[id].s+(r[id].n?'（'+r[id].n+'）':'')).join('　');}
 
 // 最初は区域全体が入るように
-if(!location.hash){const bb=L.featureGroup(layers.z.getLayers()).getBounds();map.fitBounds(bb,{padding:[4,4]});}
+if(!location.hash){let v=null;try{v=JSON.parse(load('view')||'null')}catch(e){}if(v&&isFinite(v.a)&&isFinite(v.o)&&isFinite(v.z))map.setView([v.a,v.o],v.z,{animate:false});else{const bb=L.featureGroup(layers.z.getLayers()).getBounds();map.fitBounds(bb,{padding:[4,4]});}}
+{let vt=null;const saveView=()=>{try{const c=map.getCenter();localStorage.setItem('chizu_view',JSON.stringify({a:+c.lat.toFixed(6),o:+c.lng.toFixed(6),z:map.getZoom()}))}catch(e){}};map.on('moveend zoomend',()=>{clearTimeout(vt);vt=setTimeout(saveView,400);});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveView();});window.addEventListener('pagehide',saveView);}
 
 // 表示の切り替え（前回の状態を覚える）
 const on={z:load('z')!=='0',W:load('W')!=='0',O:load('O')!=='0',R:load('R')!=='0',A:load('A')!=='0'};
