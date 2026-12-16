@@ -63,7 +63,7 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#C2185B;border:1.5px solid #C2185B;border-radius:5px;padding:0 4px;font-size:14px;font-weight:800;line-height:19px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk i{font-style:normal;font-size:10px;vertical-align:top}
 body.marking .leaflet-interactive{pointer-events:none!important}
-body.marking .leaflet-interactive.mk,body.marking .mk span,body.marking .leaflet-interactive.hsx{pointer-events:auto!important}
+body.marking .leaflet-interactive.mk,body.marking .mk span,body.marking .leaflet-interactive.hsx,body.marking .leaflet-interactive.apm{pointer-events:auto!important}
 body.marking #map{cursor:crosshair}
 #ur{position:fixed;right:74px;bottom:calc(env(safe-area-inset-bottom) + 34px);z-index:1000;display:none;gap:6px}
 #ur button{height:40px;padding:0 11px;border:none;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.28);font-size:14px;font-weight:800;color:#37474F;white-space:nowrap}
@@ -122,7 +122,6 @@ body.zd .apb{display:none}
 .btn.pur{background:#6A1B9A}
 .pin.r{box-shadow:0 0 0 3px #D32F2F,0 1px 3px rgba(0,0,0,.5)}
 .ap{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #00796B;color:#00695C;font-size:12px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45)}
-.ap.r{border-color:#D32F2F;color:#C62828}
 .ap.h{background:#C8E6C9}
 .ap.u{background:#E1BEE7;border-color:#6A1B9A;color:#4A148C}
 .tw{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
@@ -180,7 +179,7 @@ const BASES=[['淡色','pale','png'],['標準','std','png'],['写真','seamlessp
 let baseI=+(load('base')||0)%BASES.length;BASES[baseI][1].addTo(map);
 function nextBase(){map.removeLayer(BASES[baseI][1]);baseI=(baseI+1)%BASES.length;BASES[baseI][1].addTo(map);store('base',baseI);document.getElementById('basebtn').textContent='地図：'+BASES[baseI][0];}
 L.control.zoom({position:'topleft'}).addTo(map);
-L.Popup.mergeOptions({autoPanPaddingTopLeft:[10,104],autoPanPaddingBottomRight:[10,16]});
+L.Popup.mergeOptions({autoPanPaddingTopLeft:[10,158],autoPanPaddingBottomRight:[10,16]});
 
 const layers={z:L.layerGroup(),W:L.layerGroup(),O:L.layerGroup(),R:L.layerGroup()};
 const zLabels=L.layerGroup(), pLabels={W:L.layerGroup(),O:L.layerGroup()};
@@ -280,7 +279,7 @@ function apIcon(a,k){const r=rooms[k]||{},n=Object.keys(r).length;
   let b='',l='';const mc=x=>{try{return mkCol(x)}catch(e){return '#C2185B'}};
   if(rv.length){const top=rv[0],c=mc(top.x);b=`<span class="apb" style="color:${c};border-color:${c}">${esc(RK[top.k])}${rv.length>1?'+'+(rv.length-1):''}</span>`;
     l='<span class="apl">'+rv.slice(0,6).map(o=>`<b style="color:${mc(o.x)}">${esc(o.id)}${sxH(o.x.s)}</b>`).join('')+(rv.length>6?'…':'')+'</span>';}
-  return L.divIcon({className:'',html:`<div class="apw"><div class="ap${a.u?' u':''}${a.rj?' r':''}${n?' h':''}">${esc(a.num)}</div>${b}${l}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]});}
+  return L.divIcon({className:'apm',html:`<div class="apw"><div class="ap${a.u?' u':''}${a.rj?' r':''}${n?' h':''}">${esc(a.num)}</div>${b}${l}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]});}
 function apTable(k){const a=AP[k],rec=rooms[k]||{},seen={};
   return '<div class="tw"><table class="rt">'+a.rows.map(r=>'<tr>'+r.map(c=>{
     if(!c.t&&!c.f)return `<td class="sp" colspan="${c.s}"></td>`;
