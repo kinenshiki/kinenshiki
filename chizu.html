@@ -436,8 +436,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let pts=[];try{pts=JSON.parse(load('pts')||'[]')||[]}catch(e){pts=[]}
 function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));hist();return true}catch(e){return false}}
 // 記録する日と色
-const COLS=['#C2185B','#E65100','#2E7D32','#1565C0','#6A1B9A','#5D4037'];
+const COLS=['#C2185B','#E65100','#212121','#1565C0','#6A1B9A','#5D4037'];
+const fixC=c=>c==='#2E7D32'?'#212121':c;
 let ST={};try{ST=JSON.parse(load('set')||'{}')||{}}catch(e){ST={}}
+{let a=0,b=0;pts.forEach(p=>{if(p.c==='#2E7D32'){p.c='#212121';a=1}});Object.values(rooms).forEach(o=>Object.values(o||{}).forEach(m=>{if(m&&m.c==='#2E7D32'){m.c='#212121';b=1}}));try{if(a)localStorage.setItem('chizu_pts',JSON.stringify(pts));if(b)localStorage.setItem('chizu_rm',JSON.stringify(rooms));if(ST.col==='#2E7D32'){ST.col='#212121';localStorage.setItem('chizu_set',JSON.stringify(ST))}}catch(e){}}
 function saveSt(){try{localStorage.setItem('chizu_set',JSON.stringify(ST))}catch(e){}}
 let recDay=null;
 function recDate(){return recDay||today();}
@@ -448,8 +450,8 @@ function dFromIso(v){const m=(v||'').match(/(\d+)-(\d+)-(\d+)/);return m?(+m[1])
 function dAgo(n){const t=new Date();t.setDate(t.getDate()-n);return t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();}
 function ageDays(d){const t=dParse(d);if(!t)return 999;const n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5);}
 function autoCol(d){const a=ageDays(d);return a<=0?'#C2185B':a<=7?'#E65100':a<=30?'#1565C0':'#757575';}
-function curCol(){return ST.col||COLS[0];}
-function mkCol(x){return ST.auto?autoCol(x.d):(x.c||COLS[0]);}
+function curCol(){return fixC(ST.col)||COLS[0];}
+function mkCol(x){return ST.auto?autoCol(x.d):(fixC(x.c)||COLS[0]);}
 function dateRow(cur,own){const v=cur||recDate();const opts=[[0,'今日'],[1,'昨日'],[2,'おととい']];
   return '<div class="dr"><b>日付</b>'+opts.map(([n,t])=>`<button type="button" data-dd="${n}" class="${dAgo(n)===v?'sel':''}">${t}</button>`).join('')+`<input type="date" id="ddi" value="${dIso(v)}">`+(!own&&recDay?'<small>ページを開き直すまで、この日付で付きます</small>':'')+'</div>';}
 function colRow(cur){const c=cur||curCol();return '<div class="dr"><b>色</b>'+COLS.map(x=>`<button type="button" class="cb${!ST.auto&&x===c?' sel':''}" data-cc="${x}" style="background:${x}"></button>`).join('')+`<button type="button" data-cc="auto" class="${ST.auto?'sel':''}">日付で自動</button>`+(ST.auto?'<small>自動：今日は赤・1週間以内はオレンジ・1か月以内は青・それより前はグレー</small>':'')+'</div>';}
