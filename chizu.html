@@ -105,8 +105,8 @@ body.marking #map{cursor:crosshair}
 body.zd .mk small{display:block}
 .apw{position:relative;width:22px;height:22px}
 .apb{position:absolute;left:15px;top:-9px;background:#fff;border:1.5px solid;border-radius:6px;font-size:11px;font-weight:900;line-height:13px;padding:0 3px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.4)}
-.apl{display:none;position:absolute;left:26px;top:3px;white-space:nowrap;background:rgba(255,255,255,.95);border-radius:5px;padding:1px 4px;font-size:11px;font-weight:800;line-height:14px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-.apl b{margin-right:5px}
+.apl{display:none;position:absolute;left:26px;top:3px;white-space:normal;width:max-content;max-width:200px;background:rgba(255,255,255,.95);border-radius:5px;padding:1px 4px;font-size:11px;font-weight:800;line-height:14px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.apl b{margin-right:5px;white-space:nowrap;display:inline-block}
 body.zd .apl{display:block}
 body.zd .apb{display:none}
 #mkbar #mkt i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;vertical-align:-1px;margin-left:4px}
@@ -279,10 +279,10 @@ function saveRooms(){try{localStorage.setItem('chizu_rm',JSON.stringify(rooms));
 const CF={'!':'rj','~':'fg','^':'bz','%':'mt','*':'wr'};
 function parseT(T){return T.split('/').map(r=>r.split(',').map(c=>{let f='',n=1;const m=c.match(/^(.*):(\d+)$/);if(m){c=m[1];n=+m[2];}if(CF[c[0]]){f=c[0];c=c.slice(1);}return {t:c,f,s:n};}));}
 function apIcon(a,k){const r=rooms[k]||{},n=Object.keys(r).length;
-  const RK=['G','再','／'],rv=Object.keys(r).map(id=>({id:id.replace(/#\d+$/,''),x:r[id],k:RK.findIndex(t=>(r[id].s||'').startsWith(t))})).filter(o=>o.k>=0).sort((p,q)=>p.k-q.k||String(p.id).localeCompare(String(q.id),'ja',{numeric:true}));
+  const RK=['G','再','／'],rv=Object.keys(r).map(id=>({id:id.replace(/#\d+$/,''),x:r[id],k:RK.findIndex(t=>(r[id].s||'').startsWith(t))})).map(o=>(o.k<0?(o.k=RK.length,o):o)).sort((p,q)=>p.k-q.k||String(p.id).localeCompare(String(q.id),'ja',{numeric:true}));
   let b='',l='';const mc=x=>{try{return mkCol(x)}catch(e){return '#C2185B'}};
-  if(rv.length){const top=rv[0],c=mc(top.x);b=`<span class="apb" style="color:${c};border-color:${c}">${esc(RK[top.k])}${rv.length>1?'+'+(rv.length-1):''}</span>`;
-    l='<span class="apl">'+rv.slice(0,6).map(o=>`<b style="color:${mc(o.x)}">${esc(o.id)}${sxH(o.x.s)}</b>`).join('')+(rv.length>6?'…':'')+'</span>';}
+  if(rv.length){const top=rv[0],c=mc(top.x);b=`<span class="apb" style="color:${c};border-color:${c}">${esc(RK[top.k]||[...String(top.x.s||'')].slice(0,2).join(''))}${rv.length>1?'+'+(rv.length-1):''}</span>`;
+    l='<span class="apl">'+rv.slice(0,24).map(o=>`<b style="color:${mc(o.x)}">${esc(o.id)}${sxH(o.x.s)}</b>`).join('')+(rv.length>24?'ほか'+(rv.length-24):'')+'</span>';}
   return L.divIcon({className:'apm',html:`<div class="apw"><div class="ap${a.u?' u':''}${a.rj?' r':''}${n?' h':''}">${esc(a.num)}</div>${b}${l}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]});}
 function apTable(k){const a=AP[k],rec=rooms[k]||{},seen={};
   return '<div class="tw"><table class="rt">'+a.rows.map(r=>'<tr>'+r.map(c=>{
