@@ -108,6 +108,9 @@ body.zd .mk small{display:block}
 .apl{display:none;position:absolute;left:26px;top:3px;white-space:normal;width:max-content;max-width:200px;background:rgba(255,255,255,.95);border-radius:5px;padding:1px 4px;font-size:11px;font-weight:800;line-height:14px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .apl b{margin-right:5px;white-space:nowrap;display:inline-block}
 body.zd .apl{display:block}
+.apl[data-p=l]{left:auto;right:26px}
+.apl[data-p=b]{left:-2px;top:25px}
+.apl[data-p=t]{left:-2px;top:auto;bottom:25px}
 body.zd .apb{display:none}
 #mkbar #mkt i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;vertical-align:-1px;margin-left:4px}
 #mkset{border:none;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:13px;padding:8px 8px;font-family:inherit;white-space:nowrap}
@@ -301,7 +304,7 @@ DA.forEach(([x,y,zone,num,name,T,rj,u])=>{
   m.addTo(aPts);
   index.push({mk,t:'A',key:norm(name),key2:norm(zone+num+name),label:`${num} ${name}`,sub:(u?'元訪問拒否アパート':'アパート')+'　区域 '+zone,ll,open:()=>m.openPopup(),lay:m});
 });
-function apRefresh(k){const a=AP[k];if(a)a.m.setIcon(apIcon(a,k));if(curPop)curPop.update();}
+function apRefresh(k){const a=AP[k];if(a)a.m.setIcon(apIcon(a,k));if(curPop)curPop.update();apLayoutSoon();}
 // 年代を足すバー（印を付けたあと、地図の下に少しの間出る）
 const AGEMK=['／','×','再','G'];
 function ageBar(label,apply){
@@ -472,7 +475,7 @@ setTimeout(()=>Object.keys(rooms).forEach(k=>{if(AP[k])AP[k].m.setIcon(apIcon(AP
 const ptLayer=L.layerGroup(),ptMk={},STD=['／','×','ト','再','G'];
 let tmpPt=null,marking=false;
 function ptIcon(p){const c=mkCol(p);return L.divIcon({className:'mk',html:`<span style="color:${c};border-color:${c}">${sxH(p.s)}${p.n?'<i>＊</i>':''}<small>${esc(dShort(p.d))}</small></span>`,iconSize:[0,0],iconAnchor:[0,0]});}
-function drawPt(p){if(ptMk[p.i])ptLayer.removeLayer(ptMk[p.i]);const m=L.marker([p.la,p.lo],{icon:ptIcon(p),zIndexOffset:500});m.on('click',()=>editPt(p.i));m.addTo(ptLayer);ptMk[p.i]=m;}
+function drawPt(p){if(ptMk[p.i])ptLayer.removeLayer(ptMk[p.i]);const m=L.marker([p.la,p.lo],{icon:ptIcon(p),zIndexOffset:500});m.on('click',()=>editPt(p.i));m.addTo(ptLayer);ptMk[p.i]=m;apLayoutSoon();}
 function dropPt(id){if(ptMk[id]){ptLayer.removeLayer(ptMk[id]);delete ptMk[id];}}
 pts.forEach(drawPt);
 // 地図にない家（このスマホの中だけ）
@@ -511,7 +514,20 @@ document.getElementById('redo').addEventListener('click',()=>{if(!RH.length)retu
 lastSnap=snapNow();
 function ptRefresh(){(map.getZoom()>=15.5)?map.addLayer(ptLayer):map.removeLayer(ptLayer);}
 map.on('zoomend',ptRefresh);ptRefresh();
-function zdRefresh(){document.body.classList.toggle('zd',map.getZoom()>=18.5);}map.on('zoomend',zdRefresh);zdRefresh();
+function zdRefresh(){document.body.classList.toggle('zd',map.getZoom()>=18.5);apLayoutSoon();}
+// 拡大したとき、アパートの部屋の記録が家の印に重ならないように置く場所を変える
+function apLayout(){
+  if(!document.body.classList.contains('zd'))return;
+  const ov=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+  const W=innerWidth,Hh=innerHeight,busy=[...document.querySelectorAll('.mk span,.apm .ap')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>0&&r.top<Hh&&r.right>0&&r.left<W);
+  Object.values(AP).forEach(a=>{const ic=a.m&&a.m._icon;if(!ic)return;const el=ic.querySelector('.apl');if(!el)return;const me=ic.querySelector('.ap');
+    const own=me?me.getBoundingClientRect():null;if(own&&(own.bottom<-200||own.top>Hh+200||own.right<-300||own.left>W+300))return;
+    let best='r',bs=1e9;for(const p of ['r','l','b','t']){el.dataset.p=p;const r=el.getBoundingClientRect();
+      let sc=busy.filter(x=>!(own&&x.left===own.left&&x.top===own.top)&&ov(x,r)).length*10;if(r.right>W||r.left<0)sc+=3;
+      if(sc<bs){bs=sc;best=p;}if(!sc)break;}
+    el.dataset.p=best;busy.push(el.getBoundingClientRect());});
+}
+function apLayoutSoon(){clearTimeout(apLayoutSoon.t);apLayoutSoon.t=setTimeout(apLayout,150);}map.on('moveend',apLayoutSoon);map.on('zoomend',zdRefresh);zdRefresh();
 function inPoly(la,lo,ll){let c=false;for(let i=0,j=ll.length-1;i<ll.length;j=i++){const a=ll[i],b=ll[j];if((a[0]>la)!==(b[0]>la)&&lo<(b[1]-a[1])*(la-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
 function zoneOf(p){const z=zones.find(z=>inPoly(p.la,p.lo,z[1]));return z?z[0]:'';}
 function sayZone(ll){const z=zoneOf({la:ll.lat,lo:ll.lng});say(z?'今は 区域 '+z+' の中です':'今は我如古会衆の区域の外です',4500);}
