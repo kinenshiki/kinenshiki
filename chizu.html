@@ -58,6 +58,10 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .li{padding:10px 2px;border-bottom:1px solid #eee;font-size:14px;line-height:1.45}
 .li b{display:block;font-size:15px;color:var(--navy)}
 .li small{color:var(--sub);font-size:11px}
+.zp{margin:4px 0 8px;padding:6px 9px;border-radius:8px;background:#EEF2F7;font-size:13px;line-height:1.5;color:#37474F}
+.zp b{font-size:13px}
+.nxd{color:#C62828;font-weight:800}
+.nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
 .mk{overflow:visible}
 .mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#C2185B;border:1.5px solid #C2185B;border-radius:5px;padding:0 4px;font-size:14px;font-weight:800;line-height:19px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -206,7 +210,7 @@ D.z.forEach(([name,head,pts])=>{
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
   const mk='z:'+name;
   zones.push([name,ll]);
-  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a><button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
+  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${zoneProg(name)}${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a><button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
   const tip=L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
@@ -317,11 +321,11 @@ function hideAge(){const b=document.getElementById('agebar');if(b)b.style.displa
 function openRoom(k,id){hideAge();
   const a=AP[k];if(!a)return;const cur=(rooms[k]||{})[id],lab=id.replace(/#\d+$/,'');
   sht.textContent=a.name+'　'+lab;
-  shb.innerHTML='<div class="row5"><button type="button" class="btn qk" data-s="／">／<small>渡した</small></button><button type="button" class="btn qk" data-s="×">×<small>断られた</small></button><button type="button" class="btn qk" data-s="ト">ト<small>投函</small></button><button type="button" class="btn qk" data-s="再">再<small>再訪問</small></button><button type="button" class="btn qk g" data-s="G">G<small>いい人</small></button></div><div class="row2" style="align-items:flex-end"><input id="ps" maxlength="6" placeholder="ほかの印（例 留・M）" autocomplete="off"><button type="button" class="btn" id="pk" style="flex:none;width:auto">これで付ける</button></div><textarea id="mt" rows="2" placeholder="ひとことメモ（なくてもよい）"></textarea>'+dateRow()+colRow()+'<div class="shn">記号は例です。自分が分かる書き方でかまいません。このスマホの中だけに保存されます。</div><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button>'+(cur?'<button type="button" class="btn del" id="md">この部屋の記録を消す</button>':'')+'</div>';
+  shb.innerHTML='<div class="row5"><button type="button" class="btn qk" data-s="／">／<small>渡した</small></button><button type="button" class="btn qk" data-s="×">×<small>断られた</small></button><button type="button" class="btn qk" data-s="ト">ト<small>投函</small></button><button type="button" class="btn qk" data-s="再">再<small>再訪問</small></button><button type="button" class="btn qk g" data-s="G">G<small>いい人</small></button></div><div class="row2" style="align-items:flex-end"><input id="ps" maxlength="6" placeholder="ほかの印（例 留・M）" autocomplete="off"><button type="button" class="btn" id="pk" style="flex:none;width:auto">これで付ける</button></div><textarea id="mt" rows="2" placeholder="ひとことメモ（なくてもよい）"></textarea>'+dateRow()+colRow()+nxRow(cur&&cur.nx)+'<div class="shn">記号は例です。自分が分かる書き方でかまいません。このスマホの中だけに保存されます。</div><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button>'+(cur?'<button type="button" class="btn del" id="md">この部屋の記録を消す</button>':'')+'</div>';
   if(cur){document.getElementById('ps').value=cur.s;document.getElementById('mt').value=cur.n||'';}
-  sheet.style.display='flex';bindRows(null);
+  const nxo={nx:(cur&&cur.nx)||''};sheet.style.display='flex';bindRows(null);bindNx(nxo);
   const put=v=>{v=(v||'').trim();if(!v){say('印を選ぶか、書いてください',3000);return;}
-    const old=rooms[k]&&rooms[k][id];(rooms[k]=rooms[k]||{})[id]={s:v,n:document.getElementById('mt').value.trim(),d:recDate(),c:curCol()};
+    const old=rooms[k]&&rooms[k][id];(rooms[k]=rooms[k]||{})[id]={s:v,n:document.getElementById('mt').value.trim(),d:recDate(),c:curCol()};if(nxo.nx)rooms[k][id].nx=nxo.nx;
     if(!saveRooms()){if(old)rooms[k][id]=old;else delete rooms[k][id];say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
     closeSheet();apRefresh(k);
     if(AGEMK.includes(v))ageBar(lab+' '+v,a=>{const r=rooms[k]&&rooms[k][id];if(!r)return;r.s=v+a;saveRooms();apRefresh(k);});};
@@ -386,13 +390,13 @@ let me=null,acc=null,watching=null,first=true;
 const meIcon=L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]});
 document.getElementById('loc').addEventListener('click',()=>{
   if(!navigator.geolocation){say('この端末では現在地が使えません');return;}
-  if(me&&watching!==null){map.setView(me.getLatLng(),Math.max(map.getZoom(),17));return;}
+  if(me&&watching!==null){map.setView(me.getLatLng(),Math.max(map.getZoom(),17));sayZone(me.getLatLng());return;}
   first=true;say('現在地をさがしています…',2500);
   watching=navigator.geolocation.watchPosition(p=>{
     const ll=[p.coords.latitude,p.coords.longitude];
     if(!me){me=L.marker(ll,{icon:meIcon,zIndexOffset:1000}).addTo(map);acc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.1}).addTo(map);}
     else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(p.coords.accuracy);}
-    if(first){map.setView(ll,17);first=false;}
+    if(first){map.setView(ll,17);first=false;sayZone({lat:ll[0],lng:ll[1]});}
     document.getElementById('loc').classList.add('on');
   },err=>{
     watching!==null&&navigator.geolocation.clearWatch(watching);watching=null;
@@ -510,6 +514,7 @@ map.on('zoomend',ptRefresh);ptRefresh();
 function zdRefresh(){document.body.classList.toggle('zd',map.getZoom()>=18.5);}map.on('zoomend',zdRefresh);zdRefresh();
 function inPoly(la,lo,ll){let c=false;for(let i=0,j=ll.length-1;i<ll.length;j=i++){const a=ll[i],b=ll[j];if((a[0]>la)!==(b[0]>la)&&lo<(b[1]-a[1])*(la-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
 function zoneOf(p){const z=zones.find(z=>inPoly(p.la,p.lo,z[1]));return z?z[0]:'';}
+function sayZone(ll){const z=zoneOf({la:ll.lat,lo:ll.lng});say(z?'今は 区域 '+z+' の中です':'今は我如古会衆の区域の外です',4500);}
 function zName(z){return z?'区域 '+z:'区域の外';}
 function ptGroups(){const g={};pts.forEach(p=>{const z=zoneOf(p);(g[z]=g[z]||[]).push(p);});return g;}
 function ptCount(a){const c={};a.forEach(p=>{const k=STD.find(x=>p.s.startsWith(x))||'ほか';c[k]=(c[k]||0)+1;});return STD.concat('ほか').filter(k=>c[k]).map(k=>k+' '+c[k]).join('　');}
@@ -528,12 +533,12 @@ function showTmp(ll){tmpPt=L.circleMarker(ll,{radius:9,color:'#C2185B',weight:3,
 function newPt(ll,noHouse){
   hideAge();
   sht.textContent='ここに印をつける';
-  shb.innerHTML='<div class="row5"><button type="button" class="btn qk" data-s="／">／<small>渡した</small></button><button type="button" class="btn qk" data-s="×">×<small>断られた</small></button><button type="button" class="btn qk" data-s="ト">ト<small>投函</small></button><button type="button" class="btn qk" data-s="再">再<small>再訪問</small></button><button type="button" class="btn qk g" data-s="G">G<small>いい人</small></button></div><div class="row2" style="align-items:flex-end"><input id="ps" maxlength="6" placeholder="ほかの印（例 留・M）" autocomplete="off"><button type="button" class="btn" id="pk" style="flex:none;width:auto">これで付ける</button></div><textarea id="mt" rows="2" placeholder="ひとことメモ（なくてもよい）"></textarea>'+dateRow()+colRow()+'<div class="shn">記号は例です。自分が分かる書き方でかまいません。このスマホの中だけに保存されます。</div>'+(noHouse?'':'<button type="button" class="btn hs" id="hb">＋ 地図にない家をここに描く</button>')+'<button type="button" class="btn sub" id="mc">閉じる</button>';
-  sheet.style.display='flex';bindRows(null);
+  shb.innerHTML='<div class="row5"><button type="button" class="btn qk" data-s="／">／<small>渡した</small></button><button type="button" class="btn qk" data-s="×">×<small>断られた</small></button><button type="button" class="btn qk" data-s="ト">ト<small>投函</small></button><button type="button" class="btn qk" data-s="再">再<small>再訪問</small></button><button type="button" class="btn qk g" data-s="G">G<small>いい人</small></button></div><div class="row2" style="align-items:flex-end"><input id="ps" maxlength="6" placeholder="ほかの印（例 留・M）" autocomplete="off"><button type="button" class="btn" id="pk" style="flex:none;width:auto">これで付ける</button></div><textarea id="mt" rows="2" placeholder="ひとことメモ（なくてもよい）"></textarea>'+dateRow()+colRow()+nxRow('')+'<div class="shn">記号は例です。自分が分かる書き方でかまいません。このスマホの中だけに保存されます。</div>'+(noHouse?'':'<button type="button" class="btn hs" id="hb">＋ 地図にない家をここに描く</button>')+'<button type="button" class="btn sub" id="mc">閉じる</button>';
+  const nxo={nx:''};sheet.style.display='flex';bindRows(null);bindNx(nxo);
   showTmp(ll);
   const add=s=>{
     s=(s||'').trim();if(!s){say('印を選ぶか、書いてください',3000);return;}
-    const p={i:Date.now().toString(36)+Math.floor(Math.random()*1e4),la:+ll.lat.toFixed(6),lo:+ll.lng.toFixed(6),s,n:document.getElementById('mt').value.trim(),d:recDate(),c:curCol()};
+    const p={i:Date.now().toString(36)+Math.floor(Math.random()*1e4),la:+ll.lat.toFixed(6),lo:+ll.lng.toFixed(6),s,n:document.getElementById('mt').value.trim(),d:recDate(),c:curCol()};if(nxo.nx)p.nx=nxo.nx;
     pts.push(p);
     if(!savePts()){pts.pop();say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
     drawPt(p);closeSheet();
@@ -549,11 +554,11 @@ function editPt(id){
   const p=pts.find(x=>x.i===id);if(!p)return;
   const z=zoneOf(p);
   sht.textContent='印「'+p.s+'」';
-  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(p.d)}</div><input id="ps" maxlength="6" autocomplete="off"><textarea id="mt" rows="3" placeholder="ひとことメモ（なくてもよい）"></textarea>${dateRow(p.d)}${colRow(p.c||COLS[0])}<button type="button" class="btn" id="ms">保存する</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この印を消す</button></div>`;
-  const ed={d:p.d,c:p.c||COLS[0]};
+  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(p.d)}</div><input id="ps" maxlength="6" autocomplete="off"><textarea id="mt" rows="3" placeholder="ひとことメモ（なくてもよい）"></textarea>${dateRow(p.d)}${colRow(p.c||COLS[0])}${nxRow(p.nx)}<button type="button" class="btn" id="ms">保存する</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この印を消す</button></div>`;
+  const ed={d:p.d,c:p.c||COLS[0],nx:p.nx||''};
   document.getElementById('ps').value=p.s;document.getElementById('mt').value=p.n||'';
-  sheet.style.display='flex';bindRows(ed);
-  document.getElementById('ms').onclick=()=>{const s=document.getElementById('ps').value.trim();if(!s){say('印が空です',3000);return;}p.s=s;p.n=document.getElementById('mt').value.trim();p.d=ed.d;p.c=ed.c;savePts();drawPt(p);closeSheet();};
+  sheet.style.display='flex';bindRows(ed);bindNx(ed);
+  document.getElementById('ms').onclick=()=>{const s=document.getElementById('ps').value.trim();if(!s){say('印が空です',3000);return;}p.s=s;p.n=document.getElementById('mt').value.trim();p.d=ed.d;p.c=ed.c;if(ed.nx)p.nx=ed.nx;else delete p.nx;savePts();drawPt(p);closeSheet();};
   document.getElementById('md').onclick=()=>{pts=pts.filter(x=>x.i!==id);savePts();dropPt(id);closeSheet();};
   document.getElementById('mc').onclick=closeSheet;
 }
@@ -571,8 +576,8 @@ function openList(){
   const ks=Object.keys(memos),g=ptGroups(),zs=Object.keys(g);
   const none=t=>'<div class="shn" style="margin-top:8px;font-size:14px">'+t+'</div>';
   sht.textContent='メモと印';
-  const rvn=revItems().length;
-  let h=`<button type="button" class="btn" id="rvb">再訪問リスト（${rvn}件）</button><div class="shh">メモ（${ks.length}件）</div>`;
+  const rvi=revItems(),rvn=rvi.length,rvd=rvi.filter(x=>nxDue(x.x.nx)).length;
+  let h=`<button type="button" class="btn" id="rvb">再訪問リスト（${rvn}件${rvd?'・行く日 '+rvd+'件':''}）</button><div class="shh">メモ（${ks.length}件）</div>`;
   h+=ks.length?ks.map(k=>`<div class="li" data-go="${esc(k)}"><b>${esc(memoTitle(k))}</b>${esc(memos[k].t).replace(/\n/g,'<br>')}<br><small>${esc(memos[k].d)}　押すとその場所へ</small></div>`).join(''):none('まだメモはありません。区域や建物を押して「メモを書く」から書けます。');
   h+='<div class="shh">地図の印（'+pts.length+'個）</div>';
   h+=zs.length?zs.map(z=>`<div class="li"${z?` data-go="z:${esc(z)}"`:''}><b>${esc(zName(z))}</b>${esc(ptCount(g[z]))}${z?'<br><small>押すとその区域へ</small>':''}<button type="button" class="btn sub" data-sum="${esc(z)}">この区域のまとめを送る</button><button type="button" class="btn del" data-clr="${esc(z)}">${z?'この区域の印を全部消す':'区域の外の印を全部消す'}</button></div>`).join(''):none('まだ印はありません。右下の「印」を押してから、地図の家を押すと付けられます。');
@@ -615,6 +620,22 @@ function shareText(txt){
 }
 function zoneOfRoom(k){return (AP[k]&&AP[k].zone)||'';}
 function mkKind(s){return STD.find(x=>(s||'').startsWith(x))||'ほか';}
+// ---- 区域の進み具合 ----
+function apRoomIds(k){const a=AP[k],ids=[],seen={};if(!a)return ids;a.rows.forEach(r=>r.forEach(c=>{if(!c.t&&!c.f)return;const tt=c.t.trim()||'（空欄）',id=tt+((seen[tt]=(seen[tt]||0)+1)>1?'#'+seen[tt]:'');if(c.f!=='!')ids.push(id);}));return ids;}
+function zoneProg(z){
+  const ps=pts.filter(p=>zoneOf(p)===z);let tot=0,done=0;const ds=ps.map(p=>p.d);
+  Object.keys(AP).forEach(k=>{if(AP[k].zone!==z)return;const ids=apRoomIds(k),r=rooms[k]||{};tot+=ids.length;ids.forEach(id=>{if(r[id]){done++;ds.push(r[id].d);}});});
+  const last=ds.map(dParse).filter(Boolean).sort((a,b)=>b-a)[0];
+  if(!ps.length&&!done)return '<div class="zp">この区域の記録はまだありません'+(tot?'（アパートの部屋 '+tot+'）':'')+'</div>';
+  return '<div class="zp"><b>この区域の記録</b>　家の印 '+ps.length+'件'+(tot?'<br>アパートの部屋 '+done+' / '+tot+'（'+Math.round(done*100/tot)+'%）':'')+(last?'<br>最後に記録した日 '+(last.getMonth()+1)+'/'+last.getDate():'')+'</div>';}
+// ---- 次に行く日 ----
+function dAhead(n){const t=new Date();t.setDate(t.getDate()+n);return t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();}
+function nxRow(v){return '<div class="dr nxr"><b>次に行く日</b><button type="button" data-nx="1">明日</button><button type="button" data-nx="7">1週間後</button><input type="date" id="nxi" value="'+dIso(v)+'"><button type="button" data-nx="x">なし</button></div>';}
+function bindNx(o){const i=document.getElementById('nxi');if(!i)return;const set=v=>{o.nx=v||'';i.value=dIso(v);};
+  shb.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>set(b.dataset.nx==='x'?'':dAhead(+b.dataset.nx)));
+  i.onchange=()=>set(dFromIso(i.value));}
+function nxLabel(v){if(!v)return '';const a=ageDays(v);return a>0?'<span class="nxd">次に行く日 '+esc(dShort(v))+'（過ぎています）</span>':a===0?'<span class="nxd">次に行く日 今日</span>':'<span class="nxs">次に行く日 '+esc(dShort(v))+'</span>';}
+function nxDue(v){return !!v&&ageDays(v)>=0;}
 // ---- 区域のまとめ ----
 function zoneSummary(z){
   const ps=pts.filter(p=>zoneOf(p)===z),hz=hs.filter(h=>zoneOf(h)===z),rs=[];
@@ -633,20 +654,30 @@ function zoneSummary(z){
 function revItems(f){const out=[];const ok=s=>{const k=mkKind(s);return f&&f!=='all'?k===f:['再','G','／'].includes(k);};
   pts.forEach(p=>{if(ok(p.s))out.push({t:'P',id:p.i,z:zoneOf(p),s:p.s,n:p.n,d:p.d,x:p});});
   Object.keys(rooms).forEach(k=>Object.keys(rooms[k]).forEach(id=>{const r=rooms[k][id];if(ok(r.s))out.push({t:'R',k,id,z:zoneOfRoom(k),s:r.s,n:r.n,d:r.d,x:r});}));
-  out.sort((a,b)=>a.z.localeCompare(b.z,'ja',{numeric:true})||((dParse(b.d)||0)-(dParse(a.d)||0)));return out;}
+  const g=x=>x.x.nx?(nxDue(x.x.nx)?0:1):2;out.sort((a,b)=>g(a)-g(b)||(g(a)<2?(dParse(a.x.nx)-dParse(b.x.nx)):0)||a.z.localeCompare(b.z,'ja',{numeric:true})||((dParse(b.d)||0)-(dParse(a.d)||0)));return out;}
 function openRev(f){
   const it=revItems(f);
   sht.textContent='再訪問リスト';
   let h='<div class="rv">'+[['all','全部'],['再','再'],['G','G'],['／','／']].map(([k,t])=>`<button type="button" data-rf="${k}" class="${k===f?'sel':''}">${t}</button>`).join('')+'</div>';
-  h+=it.length?it.map((x,i)=>`<div class="li" data-ri="${i}"><span class="mkc" style="color:${mkCol(x.x)};border-color:${mkCol(x.x)}">${sxH(x.s)}</span><b>${esc(x.t==='R'?x.k.replace(/^\S+\s/,'')+' '+x.id.replace(/#\d+$/,''):zName(x.z))}</b>　${esc(dShort(x.d))}${x.t==='R'?'<br><small>'+esc(zName(x.z))+'</small>':''}${x.n?'<br>'+esc(x.n):''}<br><small>押すとその家へ</small></div>`).join(''):'<div class="shn" style="margin-top:10px;font-size:14px">まだありません。「／」「再」「G」の印を付けると、ここに並びます。</div>';
-  if(it.length)h+='<button type="button" class="btn" id="rvx">このリストを送る（書き出す）</button>';
+  h+=it.length?it.map((x,i)=>`<div class="li" data-ri="${i}"><span class="mkc" style="color:${mkCol(x.x)};border-color:${mkCol(x.x)}">${sxH(x.s)}</span><b>${esc(x.t==='R'?x.k.replace(/^\S+\s/,'')+' '+x.id.replace(/#\d+$/,''):zName(x.z))}</b>　${esc(dShort(x.d))}${x.t==='R'?'<br><small>'+esc(zName(x.z))+'</small>':''}${x.n?'<br>'+esc(x.n):''}${x.x.nx?'<br>'+nxLabel(x.x.nx):''}<br><small>押すとその家へ（日付を直すときは、その印を押す）</small></div>`).join(''):'<div class="shn" style="margin-top:10px;font-size:14px">まだありません。「／」「再」「G」の印を付けると、ここに並びます。</div>';
+  if(it.length)h+='<button type="button" class="btn" id="rvx">このリストを送る（書き出す）</button><button type="button" class="btn sub" id="rvt">スプレッドシート用にコピー</button>';
   h+='<div class="row2"><button type="button" class="btn sub" id="rvbk">戻る</button><button type="button" class="btn sub" id="mc">閉じる</button></div>';
   shb.innerHTML=h;sheet.style.display='flex';
   shb.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>openRev(b.dataset.rf));
   shb.querySelectorAll('[data-ri]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=it[+b.dataset.ri];closeSheet();
     if(x.t==='P')map.setView([x.x.la,x.x.lo],19);else{const a=AP[x.k];if(a){map.setView(a.ll,18,{animate:false});setTimeout(()=>a.m.openPopup(),300);}}});
   document.getElementById('rvbk').onclick=openList;document.getElementById('mc').onclick=closeSheet;
+  const rt=document.getElementById('rvt');if(rt)rt.onclick=()=>copyTsv(it);
   const rx=document.getElementById('rvx');if(rx)rx.onclick=()=>shareText('【再訪問リスト】'+today()+'\n'+it.map(x=>'・'+zName(x.z)+'　'+(x.t==='R'?x.k.replace(/^\S+\s/,'')+' '+x.id.replace(/#\d+$/,'')+' ':'')+x.s+(x.n?'：'+x.n:'')+'（'+dShort(x.d)+'）'+(x.t==='P'?'\n　https://maps.google.com/?q='+x.x.la+','+x.x.lo:'')).join('\n'));
+}
+function copyTsv(it){
+  const cl=v=>String(v||'').replace(/[\t\r\n]+/g,' ');
+  const rows=[['記録した日','区域','場所','印','メモ','次に行く日','地図']].concat(it.map(x=>{const ll=x.t==='P'?[x.x.la,x.x.lo]:(AP[x.k]?AP[x.k].ll:null);
+    return [x.d,x.z,x.t==='R'?x.k.replace(/^\S+\s/,'')+' '+x.id.replace(/#\d+$/,''):'家',x.s,x.n,x.x.nx||'',ll?'https://maps.google.com/?q='+(+ll[0]).toFixed(6)+','+(+ll[1]).toFixed(6):''];}));
+  const txt=rows.map(r=>r.map(cl).join('\t')).join('\n');
+  const show=()=>{sht.textContent='コピーして使ってください';shb.innerHTML='<div class="shn">下の文字を全部選んでコピーし、スプレッドシートのA1などに貼ってください。</div><textarea id="mt" rows="12" readonly></textarea><button type="button" class="btn sub" id="mc">閉じる</button>';document.getElementById('mt').value=txt;sheet.style.display='flex';document.getElementById('mc').onclick=closeSheet;};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>say('コピーしました（'+it.length+'件）。自分のスプレッドシートを開いて、貼り付けてください。1行目は見出しです。',7000),show);
+  else show();
 }
 // ---- バックアップ ----
 function makeBackup(){
@@ -691,6 +722,7 @@ function fromHash(){
 }
 window.addEventListener('hashchange',fromHash);
 fromHash();
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('chizu-sw.js').catch(()=>{}));}
 </script>
 </body>
 </html>
