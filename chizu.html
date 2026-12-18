@@ -41,6 +41,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .btn.sub{background:#eef2f7;color:var(--navy)!important}
 button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .btn.mkz{background:var(--mc,#C2185B)}
+.btn.mkz.big{font-size:17px;padding:14px 0;white-space:nowrap}
+.pp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp2 .btn{margin-top:8px;white-space:nowrap;font-size:15px}
+.ppm[hidden]{display:none}
 .btn.memo{background:#FFF3C4;color:#5D4300!important}
 .btn.del{background:#fff;color:#B3261E!important;border:1px solid #E6B8B4}
 .mm{margin-top:8px;background:#FFF8DC;border-left:4px solid #F2B705;border-radius:6px;padding:7px 9px;font-size:14px;line-height:1.45;white-space:normal;word-break:break-word}
@@ -219,7 +222,7 @@ D.z.forEach(([name,head,pts])=>{
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
   const mk='z:'+name;
   zones.push([name,ll]);(window.ZP=window.ZP||{})[name]=poly;
-  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${zoneProg(name)}${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${myBtn(name)}<button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
+  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${zoneProg(name)}${memoBox(mk)}<button type="button" class="btn mkz big" data-mkz="${esc(name)}">この区域に印をつける</button><div class="pp2">${memoBtn(mk,'区域 '+name).replace('メモを書く','メモ').replace('メモを直す','メモ')}<button type="button" class="btn sub" data-more>その他 ▼</button></div><div class="ppm" hidden><a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${myBtn(name)}</div></div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
   const tip=L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
@@ -478,6 +481,7 @@ function openMy(){
   shb.querySelectorAll('[data-myd]').forEach(i=>i.onchange=()=>{MY[i.dataset.myd]=dFromIso(i.value)||'';saveMy();openMy();});
 }
 document.getElementById('myb').addEventListener('click',e=>{e.preventDefault();openMy();});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;e.preventDefault();e.stopPropagation();const now=Date.now();if(now-(window._mt||0)<500)return;window._mt=now;const m=b.closest('.pp').querySelector('.ppm');m.hidden=!m.hidden;b.textContent=m.hidden?'その他 ▼':'閉じる ▲';const pp=map._popup;if(pp){pp._updateLayout();pp._updatePosition();pp._adjustPan&&pp._adjustPan();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-myz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.myz;
   if(Object.prototype.hasOwnProperty.call(MY,n)){delete MY[n];saveMy();myStyle();say('区域 '+n+' をわたしの区域から外しました',3000);}else if(myAdd(n))say('区域 '+n+' をわたしの区域に入れました。左下の「★ わたしの区域」から飛べます',4500);
   b.outerHTML=myBtn(n);},true);
@@ -678,7 +682,7 @@ function zoneProg(z){
   const ps=pts.filter(p=>zoneOf(p)===z);let tot=0,done=0;const ds=ps.map(p=>p.d);
   Object.keys(AP).forEach(k=>{if(AP[k].zone!==z)return;const ids=apRoomIds(k),r=rooms[k]||{};tot+=ids.length;ids.forEach(id=>{if(r[id]){done++;ds.push(r[id].d);}});});
   const last=ds.map(dParse).filter(Boolean).sort((a,b)=>b-a)[0];
-  if(!ps.length&&!done)return '<div class="zp">この区域の記録はまだありません'+(tot?'（アパートの部屋 '+tot+'）':'')+'</div>';
+  if(!ps.length&&!done)return '';
   return '<div class="zp"><b>この区域の記録</b>　家の印 '+ps.length+'件'+(tot?'<br>アパートの部屋 '+done+' / '+tot+'（'+Math.round(done*100/tot)+'%）':'')+(last?'<br>最後に記録した日 '+(last.getMonth()+1)+'/'+last.getDate():'')+'</div>';}
 // ---- 次に行く日 ----
 function dAhead(n){const t=new Date();t.setDate(t.getDate()+n);return t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();}
