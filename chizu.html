@@ -106,6 +106,7 @@ body.marking #map{cursor:crosshair}
 .dr>b{min-width:30px}
 .dr button{border:1.5px solid #90A4AE;background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;font-family:inherit;color:#37474F}
 .dr button.sel{background:#37474F;color:#fff;border-color:#37474F}
+.dr input.nxt{flex:1 1 100%;font-size:16px;font-family:inherit;border:1.5px solid #90A4AE;border-radius:16px;padding:6px 12px;background:#fff;color:#37474F;min-width:0}
 .dr input[type=date]{font-size:14px;font-family:inherit;border:1.5px solid #90A4AE;border-radius:16px;padding:3px 8px;height:30px;background:#fff;color:#37474F}
 .dr .cb{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #90A4AE}
 .dr .cb.sel{box-shadow:0 0 0 3px #263238}
@@ -686,12 +687,14 @@ function zoneProg(z){
   return '<div class="zp"><b>この区域の記録</b>　家の印 '+ps.length+'件'+(tot?'<br>アパートの部屋 '+done+' / '+tot+'（'+Math.round(done*100/tot)+'%）':'')+(last?'<br>最後に記録した日 '+(last.getMonth()+1)+'/'+last.getDate():'')+'</div>';}
 // ---- 次に行く日 ----
 function dAhead(n){const t=new Date();t.setDate(t.getDate()+n);return t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();}
-function nxRow(v){return '<div class="dr nxr"><b>次に行く日</b><button type="button" data-nx="1">明日</button><button type="button" data-nx="7">1週間後</button><input type="date" id="nxi" value="'+dIso(v)+'"><button type="button" data-nx="x">なし</button></div>';}
-function bindNx(o){const i=document.getElementById('nxi');if(!i)return;const set=v=>{o.nx=v||'';i.value=dIso(v);};
-  shb.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>set(b.dataset.nx==='x'?'':dAhead(+b.dataset.nx)));
-  i.onchange=()=>set(dFromIso(i.value));}
-function nxLabel(v){if(!v)return '';const a=ageDays(v);return a>0?'<span class="nxd">次に行く日 '+esc(dShort(v))+'（過ぎています）</span>':a===0?'<span class="nxd">次に行く日 今日</span>':'<span class="nxs">次に行く日 '+esc(dShort(v))+'</span>';}
-function nxDue(v){return !!v&&ageDays(v)>=0;}
+const NXO=['早めに','間を開ける'];
+const isD=v=>/^\d+\/\d+\/\d+$/.test(v||'');
+function nxRow(v){v=v||'';const t=NXO.includes(v)?'':(isD(v)?dShort(v):v);return '<div class="dr nxr"><b>次に行く日</b>'+NXO.map(x=>'<button type="button" data-nx="'+x+'" class="'+(v===x?'sel':'')+'">'+x+'</button>').join('')+'<input type="text" class="nxt" id="nxi" placeholder="書き込み（例 土曜の午後）" value="'+esc(t)+'"></div>';}
+function bindNx(o){const i=document.getElementById('nxi');if(!i)return;const bs=shb.querySelectorAll('[data-nx]');
+  bs.forEach(b=>b.onclick=()=>{const on=o.nx===b.dataset.nx;o.nx=on?'':b.dataset.nx;bs.forEach(x=>x.classList.toggle('sel',x===b&&!on));i.value='';});
+  i.oninput=()=>{o.nx=i.value.trim();bs.forEach(x=>x.classList.remove('sel'));};}
+function nxLabel(v){if(!v)return '';if(v==='早めに')return '<span class="nxd">次は早めに</span>';if(v==='間を開ける')return '<span class="nxs">次は間を開ける</span>';if(!isD(v))return '<span class="nxs">次に行く日：'+esc(v)+'</span>';const a=ageDays(v);return a>0?'<span class="nxd">次に行く日 '+esc(dShort(v))+'（過ぎています）</span>':a===0?'<span class="nxd">次に行く日 今日</span>':'<span class="nxs">次に行く日 '+esc(dShort(v))+'</span>';}
+function nxDue(v){return v==='早めに'||(isD(v)&&ageDays(v)>=0);}
 // ---- 区域のまとめ ----
 function zoneSummary(z){
   const ps=pts.filter(p=>zoneOf(p)===z),hz=hs.filter(h=>zoneOf(h)===z),rs=[];
@@ -710,7 +713,7 @@ function zoneSummary(z){
 function revItems(f){const out=[];const ok=s=>{const k=mkKind(s);return f&&f!=='all'?k===f:['再','G','／'].includes(k);};
   pts.forEach(p=>{if(ok(p.s))out.push({t:'P',id:p.i,z:zoneOf(p),s:p.s,n:p.n,d:p.d,x:p});});
   Object.keys(rooms).forEach(k=>Object.keys(rooms[k]).forEach(id=>{const r=rooms[k][id];if(ok(r.s))out.push({t:'R',k,id,z:zoneOfRoom(k),s:r.s,n:r.n,d:r.d,x:r});}));
-  const g=x=>x.x.nx?(nxDue(x.x.nx)?0:1):2;out.sort((a,b)=>g(a)-g(b)||(g(a)<2?(dParse(a.x.nx)-dParse(b.x.nx)):0)||a.z.localeCompare(b.z,'ja',{numeric:true})||((dParse(b.d)||0)-(dParse(a.d)||0)));return out;}
+  const g=x=>x.x.nx?(nxDue(x.x.nx)?0:1):2;out.sort((a,b)=>g(a)-g(b)||(g(a)<2?((dParse(a.x.nx)||0)-(dParse(b.x.nx)||0)):0)||a.z.localeCompare(b.z,'ja',{numeric:true})||((dParse(b.d)||0)-(dParse(a.d)||0)));return out;}
 function openRev(f){
   const it=revItems(f);
   sht.textContent='再訪問リスト';
