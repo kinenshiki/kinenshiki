@@ -96,6 +96,7 @@ body.marking #map{cursor:crosshair}
 #ps{flex:1;min-width:0;width:100%;margin-top:10px;font-size:16px;font-family:inherit;border:1px solid #c9ced6;border-radius:8px;padding:9px;height:42px}
 #lk{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #lk a#myb{background:#FFF3E0;color:#E65100;border:1.5px solid #FFB74D}
+#lkm{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#lkm[hidden]{display:none}#lkr{display:flex;gap:6px}body.marking #lkt,body.marking #lkm{display:none}
 .myl{border-top:1px solid #E0E0E0;padding:10px 0}
 .myl h4{margin:0 0 4px;font-size:17px;color:var(--navy)}
 .myl .row2{margin-top:6px}
@@ -176,7 +177,7 @@ body.zd .apb{display:none}
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span id="mkt">印をつける：家を押してください</span><button type="button" id="mkset">日付・色</button><button type="button" id="mkend">終わる</button></div>
-<div id="lk"><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a><a href="#" id="myb">★ わたしの区域</a></div>
+<div id="lk"><div id="lkm" hidden><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a></div><div id="lkr"><a href="#" id="myb">★ わたしの区域</a><a href="#" id="lkt">その他 ▲</a></div></div>
 <div id="msg"></div>
 <div id="agebar"><div class="at"><span id="agt">年代・男女を足す</span><button type="button" id="agx">いらない</button></div><div class="ag"><button type="button" class="sx" data-g="男">男性</button><button type="button" class="sx" data-g="女">女性</button><button type="button" data-a="10">10代</button><button type="button" data-a="20">20代</button><button type="button" data-a="30">30代</button><button type="button" data-a="40">40代</button><button type="button" data-a="50">50代</button><button type="button" data-a="60">60代</button><button type="button" data-a="70">70代</button><button type="button" data-a="80">80代〜</button></div></div>
 <div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
@@ -482,6 +483,7 @@ function openMy(){
   shb.querySelectorAll('[data-myd]').forEach(i=>i.onchange=()=>{MY[i.dataset.myd]=dFromIso(i.value)||'';saveMy();openMy();});
 }
 document.getElementById('myb').addEventListener('click',e=>{e.preventDefault();openMy();});
+document.getElementById('lkt').addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('lkm');m.hidden=!m.hidden;e.currentTarget.textContent=m.hidden?'その他 ▲':'閉じる ▼';});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;e.preventDefault();e.stopPropagation();const now=Date.now();if(now-(window._mt||0)<500)return;window._mt=now;const m=b.closest('.pp').querySelector('.ppm');m.hidden=!m.hidden;b.textContent=m.hidden?'その他 ▼':'閉じる ▲';const pp=map._popup;if(pp){pp._updateLayout();pp._updatePosition();pp._adjustPan&&pp._adjustPan();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-myz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.myz;
   if(Object.prototype.hasOwnProperty.call(MY,n)){delete MY[n];saveMy();myStyle();say('区域 '+n+' をわたしの区域から外しました',3000);}else if(myAdd(n))say('区域 '+n+' をわたしの区域に入れました。左下の「★ わたしの区域」から飛べます',4500);
