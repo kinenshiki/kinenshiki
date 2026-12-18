@@ -92,6 +92,12 @@ body.marking #map{cursor:crosshair}
 .btn.qk small{display:block;font-size:12px;font-weight:700;color:#555}
 #ps{flex:1;min-width:0;width:100%;margin-top:10px;font-size:16px;font-family:inherit;border:1px solid #c9ced6;border-radius:8px;padding:9px;height:42px}
 #lk{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#lk a#myb{background:#FFF3E0;color:#E65100;border:1.5px solid #FFB74D}
+.myl{border-top:1px solid #E0E0E0;padding:10px 0}
+.myl h4{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.myl .row2{margin-top:6px}
+.myin{display:flex;gap:8px;margin:6px 0 4px}.myin input{flex:1;font-size:17px;padding:8px;border:1px solid #B0BEC5;border-radius:8px}
+.myd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#455A64;margin:4px 0}.myd input{font-size:15px;padding:3px 6px;border:1px solid #B0BEC5;border-radius:6px}
 #lk a{background:rgba(255,255,255,.94);color:var(--navy);text-decoration:none;font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 .dr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:800;color:#444}
 .dr>b{min-width:30px}
@@ -166,7 +172,7 @@ body.zd .apb{display:none}
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span id="mkt">印をつける：家を押してください</span><button type="button" id="mkset">日付・色</button><button type="button" id="mkend">終わる</button></div>
-<div id="lk"><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a></div>
+<div id="lk"><a href="#" id="myb">★ わたしの区域</a><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a></div>
 <div id="msg"></div>
 <div id="agebar"><div class="at"><span id="agt">年代・男女を足す</span><button type="button" id="agx">いらない</button></div><div class="ag"><button type="button" class="sx" data-g="男">男性</button><button type="button" class="sx" data-g="女">女性</button><button type="button" data-a="10">10代</button><button type="button" data-a="20">20代</button><button type="button" data-a="30">30代</button><button type="button" data-a="40">40代</button><button type="button" data-a="50">50代</button><button type="button" data-a="60">60代</button><button type="button" data-a="70">70代</button><button type="button" data-a="80">80代〜</button></div></div>
 <div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
@@ -212,8 +218,8 @@ D.z.forEach(([name,head,pts])=>{
   const cc=L.latLngBounds(ll).getCenter();
   const znav=`https://www.google.com/maps/dir/?api=1&destination=${cc.lat.toFixed(6)},${cc.lng.toFixed(6)}`;
   const mk='z:'+name;
-  zones.push([name,ll]);
-  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${zoneProg(name)}${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a><button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
+  zones.push([name,ll]);(window.ZP=window.ZP||{})[name]=poly;
+  poly.bindPopup(()=>`<div class="pp"><b>区域 ${esc(name)}</b>${zoneProg(name)}${memoBox(mk)}<a class="btn" href="${url}">S-13でこの区域を確認</a>${cardBtns(name)}<a class="btn sub" href="${znav}">ここまでの道順</a>${myBtn(name)}<button type="button" class="btn mkz" data-mkz="${esc(name)}">この区域に印をつける</button>${memoBtn(mk,'区域 '+name)}</div>`);
   poly.addTo(layers.z);
   const c=poly.getBounds().getCenter();
   const tip=L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(c).setContent(esc(name)).addTo(zLabels);
@@ -446,6 +452,36 @@ function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));his
 const COLS=['#C2185B','#E65100','#212121','#1565C0','#6A1B9A','#5D4037'];
 const fixC=c=>c==='#2E7D32'?'#212121':c;
 let ST={};try{ST=JSON.parse(load('set')||'{}')||{}}catch(e){ST={}}
+// ---- わたしの区域 ----
+let MY={};try{MY=JSON.parse(load('my')||'{}')||{}}catch(e){MY={}}
+function saveMy(){try{localStorage.setItem('chizu_my',JSON.stringify(MY));return true}catch(e){return false}}
+function myStyle(){Object.keys(window.ZP||{}).forEach(n=>{const on=Object.prototype.hasOwnProperty.call(MY,n);ZP[n].setStyle(on?{color:'#EF6C00',weight:5,fillColor:'#FFB74D',fillOpacity:.14}:{color:'#1A237E',weight:2.2,fillColor:'#1A237E',fillOpacity:.03});if(on&&ZP[n]._map)ZP[n].bringToFront();});const b=document.getElementById('myb');if(b){const n=Object.keys(MY).length;b.textContent='★ わたしの区域'+(n?'（'+n+'）':'');}}
+function myBtn(n){const on=Object.prototype.hasOwnProperty.call(MY,n);return `<button type="button" class="btn sub" data-myz="${esc(n)}">${on?'★ わたしの区域から外す':'☆ わたしの区域に入れる'}</button>`;}
+function myNorm(v){v=String(v||'').replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－ー―‐−]/g,'-').replace(/\s/g,'').toUpperCase();const m=v.match(/^(\d+)-?([A-Z]+\d*)$/);return m?m[1]+'-'+m[2]:v;}
+function myToday(){const t=new Date();return t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();}
+function myAdd(n){if(!zones.some(z=>z[0]===n)){say('「'+n+'」という区域は見つかりませんでした',4000);return false;}if(!Object.prototype.hasOwnProperty.call(MY,n))MY[n]=myToday();saveMy();myStyle();return true;}
+function myGo(n){const z=zones.find(z=>z[0]===n);if(!z)return;closeSheet();map.closePopup();map.fitBounds(L.latLngBounds(z[1]),{padding:[30,30]});}
+function openMy(){
+  const ks=Object.keys(MY).sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}));
+  sht.textContent='わたしの区域';
+  let h='<div class="shn">受け取った区域カードの番号を登録しておくと、ここからすぐ飛べます。このスマホの中だけに残ります。</div><div class="myin"><input id="myi" placeholder="例 29-A" autocapitalize="characters"><button type="button" class="btn" id="mya" style="width:auto;margin:0;padding:0 16px">登録</button></div>';
+  if(!ks.length)h+='<div class="shn">まだ登録がありません。区域を押した画面の「わたしの区域に入れる」でも登録できます。</div>';
+  ks.forEach(n=>{const d=MY[n],ag=d?ageDays(d):null;
+    h+=`<div class="myl"><h4>区域 ${esc(n)}</h4><div class="myd">受け取った日 <input type="date" data-myd="${esc(n)}" value="${dIso(d)}">${ag!=null&&ag>=0?'<b>受け取ってから '+ag+'日</b>':''}</div>${zoneProg(n)}<button type="button" class="btn" data-mygo="${esc(n)}">地図でこの区域を見る</button>${cardBtns(n)}<div class="row2"><button type="button" class="btn sub" data-myx="${esc(n)}">外す</button></div></div>`;});
+  h+='<button type="button" class="btn sub" id="mc">閉じる</button>';
+  shb.innerHTML=h;sheet.style.display='flex';
+  document.getElementById('mc').onclick=closeSheet;
+  const add=()=>{const n=myNorm(document.getElementById('myi').value);if(!n)return;if(myAdd(n)){openMy();say('区域 '+n+' を登録しました',3000);}};
+  document.getElementById('mya').onclick=add;document.getElementById('myi').onkeydown=e=>{if(e.key==='Enter')add();};
+  shb.querySelectorAll('[data-mygo]').forEach(b=>b.onclick=()=>myGo(b.dataset.mygo));
+  shb.querySelectorAll('[data-myx]').forEach(b=>b.onclick=()=>{delete MY[b.dataset.myx];saveMy();myStyle();openMy();say('区域 '+b.dataset.myx+' を外しました',3000);});
+  shb.querySelectorAll('[data-myd]').forEach(i=>i.onchange=()=>{MY[i.dataset.myd]=dFromIso(i.value)||'';saveMy();openMy();});
+}
+document.getElementById('myb').addEventListener('click',e=>{e.preventDefault();openMy();});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-myz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.myz;
+  if(Object.prototype.hasOwnProperty.call(MY,n)){delete MY[n];saveMy();myStyle();say('区域 '+n+' をわたしの区域から外しました',3000);}else if(myAdd(n))say('区域 '+n+' をわたしの区域に入れました。左下の「★ わたしの区域」から飛べます',4500);
+  b.outerHTML=myBtn(n);},true);
+myStyle();
 {let a=0,b=0;pts.forEach(p=>{if(p.c==='#2E7D32'){p.c='#212121';a=1}});Object.values(rooms).forEach(o=>Object.values(o||{}).forEach(m=>{if(m&&m.c==='#2E7D32'){m.c='#212121';b=1}}));try{if(a)localStorage.setItem('chizu_pts',JSON.stringify(pts));if(b)localStorage.setItem('chizu_rm',JSON.stringify(rooms));if(ST.col==='#2E7D32'){ST.col='#212121';localStorage.setItem('chizu_set',JSON.stringify(ST))}}catch(e){}}
 function saveSt(){try{localStorage.setItem('chizu_set',JSON.stringify(ST))}catch(e){}}
 let recDay=null;
@@ -697,7 +733,7 @@ function copyTsv(it){
 }
 // ---- バックアップ ----
 function makeBackup(){
-  const obj={app:'ganeko-chizu',v:1,at:today(),memos,pts,hs,rooms,set:ST};
+  const obj={app:'ganeko-chizu',v:1,at:today(),memos,pts,hs,rooms,set:ST,my:MY};
   const txt='我如古区域地図のバックアップ（'+today()+'）\nこの文字はそのまま残してください。\n'+JSON.stringify(obj);
   const d=new Date(),fn='区域地図バックアップ_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.txt';
   let file=null;try{file=new File([txt],fn,{type:'text/plain'});}catch(e){}
@@ -722,6 +758,7 @@ function doRestore(txt){
   Object.keys(o.rooms||{}).forEach(k=>Object.keys(o.rooms[k]).forEach(id=>{const r=o.rooms[k][id],c=(rooms[k]||{})[id];if(!c||later(r.d,c.d)){(rooms[k]=rooms[k]||{})[id]=r;nr++;}}));
   Object.keys(o.memos||{}).forEach(k=>{const m=o.memos[k],c=memos[k];if(!c){memos[k]=m;nm++;}else if(c.t!==m.t&&!c.t.includes(m.t)){c.t=c.t+'\n（復元）'+m.t;nm++;}});
   if(o.set&&!Object.keys(ST).length){ST=o.set;saveSt();}
+  if(o.my&&typeof o.my==='object'){Object.keys(o.my).forEach(n=>{if(!Object.prototype.hasOwnProperty.call(MY,n))MY[n]=o.my[n];});saveMy();myStyle();}
   if(!savePts()||!saveHs()||!saveRooms()||!saveMemos()){say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
   pts.forEach(drawPt);hs.forEach(drawHs);redrawAll();
   closeSheet();say('復元しました：印 '+np+'・描いた家 '+nh+'・部屋 '+nr+'・メモ '+nm,7000);
