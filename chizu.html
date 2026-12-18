@@ -483,6 +483,7 @@ function openMy(){
   shb.querySelectorAll('[data-myd]').forEach(i=>i.onchange=()=>{MY[i.dataset.myd]=dFromIso(i.value)||'';saveMy();openMy();});
 }
 document.getElementById('myb').addEventListener('click',e=>{e.preventDefault();openMy();});
+(function(){const bar=document.getElementById('mkbar'),cp=document.getElementById('basebtn').parentElement;const fit=()=>{const r=cp.getBoundingClientRect();bar.style.top=Math.round(r.bottom+6)+'px';};new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',fit);fit();})();
 document.getElementById('lkt').addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('lkm');m.hidden=!m.hidden;e.currentTarget.textContent=m.hidden?'その他 ▲':'閉じる ▼';});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;e.preventDefault();e.stopPropagation();const now=Date.now();if(now-(window._mt||0)<500)return;window._mt=now;const m=b.closest('.pp').querySelector('.ppm');m.hidden=!m.hidden;b.textContent=m.hidden?'その他 ▼':'閉じる ▲';const pp=map._popup;if(pp){pp._updateLayout();pp._updatePosition();pp._adjustPan&&pp._adjustPan();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-myz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.myz;
