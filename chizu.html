@@ -66,6 +66,14 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .nxd{color:#C62828;font-weight:800}
 .nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
+#mvbar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:2060;background:#E65100;color:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;text-align:center;font-weight:800;font-size:16px}
+#mvbar div{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+#mvbar button{border:none;border-radius:10px;font-size:17px;font-weight:800;padding:12px 0;font-family:inherit;background:rgba(255,255,255,.25);color:#fff}
+#mvbar #mvy{background:#fff;color:#E65100}
+body.moving path.leaflet-interactive,body.moving .leaflet-marker-icon:not(.mvx){pointer-events:none}
+body.moving .leaflet-marker-icon:not(.mvx){opacity:.45}
+body.moving #q,body.moving #chips,body.moving #res,body.moving #mkbar,body.moving #lk,body.moving #ur,body.moving .fab{visibility:hidden}
+.mvx>span{box-shadow:0 0 0 4px #FFB300,0 4px 12px rgba(0,0,0,.4)!important;transform:scale(1.15);transform-origin:0 0}
 .mk{overflow:visible}
 .mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#C2185B;border:1.5px solid #C2185B;border-radius:5px;padding:0 4px;font-size:14px;font-weight:800;line-height:19px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk i{font-style:normal;font-size:10px;vertical-align:top}
@@ -605,7 +613,7 @@ mkb.addEventListener('click',()=>setMarking(!marking));
 document.getElementById('mkend').addEventListener('click',()=>setMarking(false));
 document.getElementById('mkset').addEventListener('click',()=>{hideAge();sht.textContent='記録する日と色';shb.innerHTML='<div class="shn">これから付ける印の日付と色です。日付はページを開き直すと今日に戻ります。</div>'+dateRow()+colRow()+'<button type="button" class="btn sub" id="mc">閉じる</button>';sheet.style.display='flex';bindRows(null);document.getElementById('mc').onclick=closeSheet;});
 map.on('click',e=>{
-  if(!marking)return;
+  if(!marking||moving)return;
   if(map.getZoom()<17){map.setView(e.latlng,18);say('拡大しました。印をつけたい家を押してください。',3500);return;}
   newPt(e.latlng);
 });
@@ -628,16 +636,32 @@ function newPt(ll,noHouse){
   if(hb)hb.onclick=()=>{const h=addHouse(ll);if(!h)return;hb.remove();sht.textContent='描いた家に印をつける';say('家を描きました。続けて印を選べます。大きさは「印」を終わってから家を押すと変えられます。',6000);};
   document.getElementById('mc').onclick=closeSheet;
 }
+let moving=false;
+function movePt(p){
+  const m=ptMk[p.i];if(!m||moving)return;moving=true;hideAge();
+  document.body.classList.add('moving');m.off('click');m.setZIndexOffset(2000);
+  const el=m.getElement();if(el)el.classList.add('mvx');
+  m.dragging.enable();
+  let bar=document.getElementById('mvbar');
+  if(!bar){bar=document.createElement('div');bar.id='mvbar';document.body.appendChild(bar);}
+  bar.innerHTML='<span>印を指で押したまま動かしてください</span><div><button type="button" id="mvn">やめる</button><button type="button" id="mvy">ここに決定</button></div>';
+  bar.style.display='block';
+  const end=ok=>{m.dragging.disable();if(ok){const ll=m.getLatLng();p.la=+ll.lat.toFixed(6);p.lo=+ll.lng.toFixed(6);if(!savePts())say('保存できませんでした',5000);else say('印の位置を直しました',2500);}
+    bar.style.display='none';document.body.classList.remove('moving');moving=false;drawPt(p);};
+  document.getElementById('mvy').onclick=()=>end(true);
+  document.getElementById('mvn').onclick=()=>end(false);
+}
 function editPt(id){
   const p=pts.find(x=>x.i===id);if(!p)return;
   const z=zoneOf(p);
   sht.textContent='印「'+p.s+'」';
-  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(p.d)}</div><input id="ps" maxlength="6" autocomplete="off"><textarea id="mt" rows="3" placeholder="ひとことメモ（なくてもよい）"></textarea>${dateRow(p.d)}${colRow(p.c||COLS[0])}${nxRow(p.nx)}<button type="button" class="btn" id="ms">保存する</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この印を消す</button></div>`;
+  shb.innerHTML=`<div class="shn">${z?'区域 '+esc(z)+'　':''}${esc(p.d)}</div><input id="ps" maxlength="6" autocomplete="off"><textarea id="mt" rows="3" placeholder="ひとことメモ（なくてもよい）"></textarea>${dateRow(p.d)}${colRow(p.c||COLS[0])}${nxRow(p.nx)}<button type="button" class="btn" id="ms">保存する</button><button type="button" class="btn sub" id="mv">✥ 印の位置を直す</button><div class="row2"><button type="button" class="btn sub" id="mc">閉じる</button><button type="button" class="btn del" id="md">この印を消す</button></div>`;
   const ed={d:p.d,c:p.c||COLS[0],nx:p.nx||''};
   document.getElementById('ps').value=p.s;document.getElementById('mt').value=p.n||'';
   sheet.style.display='flex';bindRows(ed);bindNx(ed);
   document.getElementById('ms').onclick=()=>{const s=document.getElementById('ps').value.trim();if(!s){say('印が空です',3000);return;}p.s=s;p.n=document.getElementById('mt').value.trim();p.d=ed.d;p.c=ed.c;if(ed.nx)p.nx=ed.nx;else delete p.nx;savePts();drawPt(p);closeSheet();};
   document.getElementById('md').onclick=()=>{pts=pts.filter(x=>x.i!==id);savePts();dropPt(id);closeSheet();};
+  document.getElementById('mv').onclick=()=>{closeSheet();movePt(p);};
   document.getElementById('mc').onclick=closeSheet;
 }
 
