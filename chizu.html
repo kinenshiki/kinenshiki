@@ -454,7 +454,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let pts=[];try{pts=JSON.parse(load('pts')||'[]')||[]}catch(e){pts=[]}
 function savePts(){try{localStorage.setItem('chizu_pts',JSON.stringify(pts));hist();return true}catch(e){return false}}
 // 記録する日と色
-const COLS=['#C2185B','#E65100','#212121','#1565C0','#6A1B9A','#5D4037'];
+const COLS=['#C2185B','#E65100','#1565C0','#6A1B9A','#5D4037','#212121'];
 const fixC=c=>c==='#2E7D32'?'#212121':c;
 let ST={};try{ST=JSON.parse(load('set')||'{}')||{}}catch(e){ST={}}
 // ---- わたしの区域 ----
