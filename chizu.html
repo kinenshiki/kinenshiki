@@ -66,6 +66,12 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .nxd{color:#C62828;font-weight:800}
 .nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
+#tos{position:fixed;inset:0;z-index:3000;background:rgba(20,30,50,.72);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 10px 10px}
+#tos .tb{background:#fff;width:100%;max-width:520px;border-radius:14px;padding:16px 16px 18px;max-height:calc(100% - 10px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#tos h2{margin:0 0 4px;font-size:20px}#tos .tl{margin:0 0 8px;font-size:13px;color:#546E7A}
+#tos ol{margin:0 0 12px;padding-left:22px;font-size:15.5px;line-height:1.55}#tos li{margin:7px 0}
+#tos .tc{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;padding:10px 4px}#tos .tc input{width:22px;height:22px}
+#tos #tosy{font-size:18px;padding:14px 0}#tos #tosy:disabled{opacity:.35}
 .low{margin:12px 0 4px;padding:8px 10px 2px;background:#F5F7F9;border-radius:12px}.low>b{font-size:12px;color:#78909C;font-weight:700}
 #mvbar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:2060;background:#E65100;color:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;text-align:center;font-weight:800;font-size:16px}
 #mvbar div{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
@@ -192,7 +198,7 @@ body.zd .apb{display:none}
 <button class="fab" id="mkb" type="button" aria-label="印をつける">印</button>
 <button class="fab" id="ml" type="button" aria-label="メモ一覧">メモ</button>
 <div id="mkbar"><span id="mkt">印をつける：家を押してください</span><button type="button" id="mkset">日付・色</button><button type="button" id="mkend">終わる</button></div>
-<div id="lk"><div id="lkm" hidden><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a></div><div id="lkr"><a href="#" id="lkt">その他 ▲</a><a href="#" id="myb">★ わたしの区域</a></div></div>
+<div id="lk"><div id="lkm" hidden><a href="https://docs.google.com/spreadsheets/d/1QImgSJCPjU_3Ceci2gAMgjDEcGH5h522Y-T6MtVNa0U/edit#gid=604438356">店や会社</a><a href="https://docs.google.com/spreadsheets/d/1ZcrDtt__Q8Xzs1hhaBYLmu25b3jLpdtpP3s5PDo4V9s/edit">公共エリア伝道</a><a href="https://docs.google.com/spreadsheets/d/122fGkzokjitIiZG6TtOoWZb0zYWxQYpJLUL0Ml_8OZs/edit">合同の奉仕の予定</a><a href="#" id="tosl">使い方の約束</a></div><div id="lkr"><a href="#" id="lkt">その他 ▲</a><a href="#" id="myb">★ わたしの区域</a></div></div>
 <div id="msg"></div>
 <div id="agebar"><div class="at"><span id="agt">年代・男女を足す</span><button type="button" id="agx">いらない</button></div><div class="ag"><button type="button" class="sx" data-g="男">男性</button><button type="button" class="sx" data-g="女">女性</button><button type="button" data-a="10">10代</button><button type="button" data-a="20">20代</button><button type="button" data-a="30">30代</button><button type="button" data-a="40">40代</button><button type="button" data-a="50">50代</button><button type="button" data-a="60">60代</button><button type="button" data-a="70">70代</button><button type="button" data-a="80">80代〜</button></div></div>
 <div id="sheet"><div class="sh"><div class="sht" id="sht"></div><div id="shb"></div></div></div>
@@ -516,6 +522,17 @@ function openMy(){
 }
 document.getElementById('myb').addEventListener('click',e=>{e.preventDefault();openMy();});
 (function(){const bar=document.getElementById('mkbar'),cp=document.getElementById('basebtn').parentElement;const fit=()=>{const r=cp.getBoundingClientRect();bar.style.top=Math.round(r.bottom+6)+'px';};new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',fit);fit();})();
+(function(){const V='1',IT=["このアプリは，我如古会衆の奉仕のためだけに使います。", "このアプリの画面やリンクを，会衆の外の人に見せたり渡したりしません。", "記録は自分の再訪問のためだけに使い，ほかの人に送ったり見せたりしません。", "メモに書いてよいのは，再訪問に必要なことだけです。電話番号・病気・家族の事情など個人情報は書きません。", "記録はこまめに消します。必要がなくなった記録と，返した区域の記録は消します。", "スマホには画面ロックをかけます。", "スマホをなくしたときは，すぐに管理者に知らせます。", "このアプリは，予告なしに使えなくなることがあります。"];
+  const ok=()=>{try{return localStorage.getItem('chizu_tos')===V}catch(e){return window._tos===V}};
+  function show(read){let o=document.getElementById('tos');if(o)o.remove();o=document.createElement('div');o.id='tos';
+    o.innerHTML='<div class="tb"><h2>使い方の約束</h2><p class="tl">'+(read?'同意済みの約束です。':'この地図を使う前に読んでください。同意すると使えます。')+'</p><ol>'+IT.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(read?'<button type="button" class="btn sub" id="tosc">閉じる</button>':'<label class="tc"><input type="checkbox" id="tosk"> 上の約束を読みました</label><button type="button" class="btn" id="tosy" disabled>同意して使う</button>')+'</div>';
+    document.body.appendChild(o);
+    if(read){document.getElementById('tosc').onclick=()=>o.remove();return;}
+    const k=document.getElementById('tosk'),y=document.getElementById('tosy');k.onchange=()=>{y.disabled=!k.checked;};
+    y.onclick=()=>{try{localStorage.setItem('chizu_tos',V)}catch(e){}window._tos=V;o.remove();};}
+  if(!ok())show(false);
+  const l=document.getElementById('tosl');if(l)l.addEventListener('click',e=>{e.preventDefault();show(true);});
+})();
 document.getElementById('lkt').addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('lkm');m.hidden=!m.hidden;e.currentTarget.textContent=m.hidden?'その他 ▲':'閉じる ▼';});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;e.preventDefault();e.stopPropagation();const now=Date.now();if(now-(window._mt||0)<500)return;window._mt=now;const m=b.closest('.pp').querySelector('.ppm');m.hidden=!m.hidden;b.textContent=m.hidden?'その他 ▼':'閉じる ▲';const pp=map._popup;if(pp){pp._updateLayout();pp._updatePosition();pp._adjustPan&&pp._adjustPan();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-myz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.myz;
