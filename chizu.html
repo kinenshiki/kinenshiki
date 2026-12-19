@@ -93,6 +93,12 @@ body.marking #map{cursor:crosshair}
 .row3>*{flex:1}
 .btn.qk{background:#fff;color:#C2185B!important;border:2px solid #C2185B;font-size:22px;padding:6px 4px}
 .btn.qk small{display:block;font-size:12px;font-weight:700;color:#555}
+.qk.on{background:#C2185B;color:#fff!important}.qk.on small{color:#fff}.qk.g.on{background:#2E7D32;color:#fff!important}
+.agr{margin:6px 0 2px}.agr b{font-size:13px;color:#37474F}.agr div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
+.agr button{border:2px solid #90A4AE;background:#fff;border-radius:10px;font-size:15px;font-weight:800;padding:5px 0;font-family:inherit;color:#37474F}
+.agr .sx{grid-column:span 2;border-color:#1565C0;color:#1565C0}.agr .sx[data-g="女"]{border-color:#C62828;color:#C62828}
+.agr button.sel{background:#37474F;color:#fff}.agr .sx.sel{background:#1565C0;color:#fff}.agr .sx[data-g="女"].sel{background:#C62828;color:#fff}
+.btn.sv{font-size:19px;padding:14px 0;background:#2E7D32;position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 12px rgba(255,255,255,.95)}
 #ps{flex:1;min-width:0;width:100%;margin-top:10px;font-size:16px;font-family:inherit;border:1px solid #c9ced6;border-radius:8px;padding:9px;height:42px}
 #lk{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #lk a#myb{background:#FFF3E0;color:#E65100;border:1.5px solid #FFB74D}
@@ -331,6 +337,22 @@ function ageBar(label,apply){
   document.getElementById('agx').onclick=()=>{b.style.display='none';clearTimeout(ageBar.t);};
   tm();
 }
+function selUI(go,init){
+  const ps=document.getElementById('ps'),pk=document.getElementById('pk'),qs=[...shb.querySelectorAll('.qk')];
+  if(pk)pk.style.display='none';
+  shb.querySelector('.row5').insertAdjacentHTML('afterend','<div class="agr"><b>年代・男女（なくてもよい）</b><div>'+['男','女'].map(g=>'<button type="button" class="sx" data-g="'+g+'">'+g+'性</button>').join('')+[10,20,30,40,50,60,70,80].map(a=>'<button type="button" data-a="'+a+'">'+a+'代'+(a==80?'〜':'')+'</button>').join('')+'</div></div>');
+  const st={m:'',a:'',g:''},ab=[...shb.querySelectorAll('.agr [data-a]')],gb=[...shb.querySelectorAll('.agr [data-g]')];
+  const paint=()=>{qs.forEach(x=>x.classList.toggle('on',x.dataset.s===st.m));ab.forEach(x=>x.classList.toggle('sel',x.dataset.a===st.a));gb.forEach(x=>x.classList.toggle('sel',x.dataset.g===st.g));};
+  if(init){const m=/^(.*?)(10|20|30|40|50|60|70|80)?(男|女)?$/.exec(init)||[init,init];st.a=m[2]||'';st.g=m[3]||'';if(qs.some(x=>x.dataset.s===m[1])){st.m=m[1];ps.value='';}else ps.value=m[1]||'';}
+  qs.forEach(b=>b.onclick=()=>{st.m=st.m===b.dataset.s?'':b.dataset.s;if(st.m)ps.value='';paint();});
+  ps.oninput=()=>{if(ps.value.trim()){st.m='';paint();}};
+  ab.forEach(b=>b.onclick=()=>{st.a=st.a===b.dataset.a?'':b.dataset.a;paint();});
+  gb.forEach(b=>b.onclick=()=>{st.g=st.g===b.dataset.g?'':b.dataset.g;paint();});
+  const mc=document.getElementById('mc'),sv=document.createElement('button');sv.type='button';sv.className='btn sv';sv.textContent='付ける';
+  const ref=mc.parentElement===shb?mc:mc.parentElement;shb.insertBefore(sv,ref);
+  sv.onclick=()=>{const m=st.m||ps.value.trim();if(!m){say('印を選ぶか、書いてください',3000);return;}go(m+st.a+st.g);};
+  paint();
+}
 function hideAge(){const b=document.getElementById('agebar');if(b)b.style.display='none';clearTimeout(ageBar.t);}
 function openRoom(k,id){hideAge();
   const a=AP[k];if(!a)return;const cur=(rooms[k]||{})[id],lab=id.replace(/#\d+$/,'');
@@ -341,10 +363,8 @@ function openRoom(k,id){hideAge();
   const put=v=>{v=(v||'').trim();if(!v){say('印を選ぶか、書いてください',3000);return;}
     const old=rooms[k]&&rooms[k][id];(rooms[k]=rooms[k]||{})[id]={s:v,n:document.getElementById('mt').value.trim(),d:recDate(),c:curCol()};if(nxo.nx)rooms[k][id].nx=nxo.nx;
     if(!saveRooms()){if(old)rooms[k][id]=old;else delete rooms[k][id];say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
-    closeSheet();apRefresh(k);
-    if(AGEMK.includes(v))ageBar(lab+' '+v,a=>{const r=rooms[k]&&rooms[k][id];if(!r)return;r.s=v+a;saveRooms();apRefresh(k);});};
-  shb.querySelectorAll('.qk').forEach(b=>b.onclick=()=>put(b.dataset.s));
-  document.getElementById('pk').onclick=()=>put(document.getElementById('ps').value);
+    closeSheet();apRefresh(k);};
+  selUI(put,cur&&cur.s);
   document.getElementById('mc').onclick=closeSheet;
   const md=document.getElementById('md');if(md)md.onclick=()=>{delete rooms[k][id];if(!Object.keys(rooms[k]).length)delete rooms[k];saveRooms();closeSheet();apRefresh(k);};
 }
@@ -602,12 +622,10 @@ function newPt(ll,noHouse){
     pts.push(p);
     if(!savePts()){pts.pop();say('保存できませんでした。Safariの「プライベートブラウズ」では保存できません。',7000);return;}
     drawPt(p);closeSheet();
-    if(AGEMK.includes(s))ageBar(s,a=>{p.s=s+a;savePts();drawPt(p);});
   };
-  shb.querySelectorAll('.qk').forEach(b=>b.onclick=()=>add(b.dataset.s));
+  selUI(add);
   const hb=document.getElementById('hb');
   if(hb)hb.onclick=()=>{const h=addHouse(ll);if(!h)return;hb.remove();sht.textContent='描いた家に印をつける';say('家を描きました。続けて印を選べます。大きさは「印」を終わってから家を押すと変えられます。',6000);};
-  document.getElementById('pk').onclick=()=>add(document.getElementById('ps').value);
   document.getElementById('mc').onclick=closeSheet;
 }
 function editPt(id){
