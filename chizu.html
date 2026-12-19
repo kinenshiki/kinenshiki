@@ -354,14 +354,16 @@ function selUI(go,init){
   const st={m:'',a:'',g:''},ab=[...shb.querySelectorAll('.agr [data-a]')],gb=[...shb.querySelectorAll('.agr [data-g]')];
   const paint=()=>{qs.forEach(x=>x.classList.toggle('on',x.dataset.s===st.m));ab.forEach(x=>x.classList.toggle('sel',x.dataset.a===st.a));gb.forEach(x=>x.classList.toggle('sel',x.dataset.g===st.g));};
   if(init){const m=/^(.*?)(10|20|30|40|50|60|70|80)?(男|女)?$/.exec(init)||[init,init];st.a=m[2]||'';st.g=m[3]||'';if(qs.some(x=>x.dataset.s===m[1])){st.m=m[1];ps.value='';}else ps.value=m[1]||'';}
+  if(ps&&!ps.value.trim())ps.parentElement.style.display='none';
   qs.forEach(b=>b.onclick=()=>{st.m=st.m===b.dataset.s?'':b.dataset.s;if(st.m)ps.value='';paint();});
   ps.oninput=()=>{if(ps.value.trim()){st.m='';paint();}};
   ab.forEach(b=>b.onclick=()=>{st.a=st.a===b.dataset.a?'':b.dataset.a;paint();});
   gb.forEach(b=>b.onclick=()=>{st.g=st.g===b.dataset.g?'':b.dataset.g;paint();});
   const mc=document.getElementById('mc'),sv=document.createElement('button');sv.type='button';sv.className='btn sv';sv.textContent='付ける';
   const ref=mc.parentElement===shb?mc:mc.parentElement;shb.insertBefore(sv,ref);
-  sv.onclick=()=>{const m=st.m||ps.value.trim();if(!m){say('印を選ぶか、書いてください',3000);return;}go(m+st.a+st.g);};
+  sv.onclick=()=>{const m=st.m||ps.value.trim();if(!m){say('印を選んでください',3000);return;}go(m+st.a+st.g);};
   paint();lowRows(sv);
+  const hb0=document.getElementById('hb');if(hb0){hb0.style.marginTop='10px';(shb.querySelector('.low')||sv).insertAdjacentElement('afterend',hb0);}
 }
 function hideAge(){const b=document.getElementById('agebar');if(b)b.style.display='none';clearTimeout(ageBar.t);}
 function openRoom(k,id){hideAge();
