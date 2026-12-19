@@ -66,6 +66,7 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .nxd{color:#C62828;font-weight:800}
 .nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
+.low{margin:12px 0 4px;padding:8px 10px 2px;background:#F5F7F9;border-radius:12px}.low>b{font-size:12px;color:#78909C;font-weight:700}
 #mvbar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:2060;background:#E65100;color:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;text-align:center;font-weight:800;font-size:16px}
 #mvbar div{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
 #mvbar button{border:none;border-radius:10px;font-size:17px;font-weight:800;padding:12px 0;font-family:inherit;background:rgba(255,255,255,.25);color:#fff}
@@ -345,6 +346,7 @@ function ageBar(label,apply){
   document.getElementById('agx').onclick=()=>{b.style.display='none';clearTimeout(ageBar.t);};
   tm();
 }
+function lowRows(after){const rows=[...shb.querySelectorAll('.dr:not(.nxr)')];if(!rows.length||!after)return;const w=document.createElement('div');w.className='low';w.innerHTML='<b>日付・色（変えるときだけ）</b>';rows.forEach(r=>w.appendChild(r));after.insertAdjacentElement('afterend',w);}
 function selUI(go,init){
   const ps=document.getElementById('ps'),pk=document.getElementById('pk'),qs=[...shb.querySelectorAll('.qk')];
   if(pk)pk.style.display='none';
@@ -359,7 +361,7 @@ function selUI(go,init){
   const mc=document.getElementById('mc'),sv=document.createElement('button');sv.type='button';sv.className='btn sv';sv.textContent='付ける';
   const ref=mc.parentElement===shb?mc:mc.parentElement;shb.insertBefore(sv,ref);
   sv.onclick=()=>{const m=st.m||ps.value.trim();if(!m){say('印を選ぶか、書いてください',3000);return;}go(m+st.a+st.g);};
-  paint();
+  paint();lowRows(sv);
 }
 function hideAge(){const b=document.getElementById('agebar');if(b)b.style.display='none';clearTimeout(ageBar.t);}
 function openRoom(k,id){hideAge();
@@ -542,7 +544,7 @@ function bindRows(own,after){
   const di=document.getElementById('ddi');if(di)di.onchange=()=>{const v=dFromIso(di.value);if(!v)return;if(own)own.d=v;else recDay=(v===today()?null:v);refreshRows(own,after);};
   shb.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const v=b.dataset.cc;if(v==='auto'){ST.auto=!ST.auto;saveSt();}else{ST.auto=false;if(own)own.c=v;else ST.col=v;saveSt();}refreshRows(own,after);redrawAll();});
 }
-function refreshRows(own,after){const rows=shb.querySelectorAll('.dr');if(rows[0])rows[0].outerHTML=dateRow(own?own.d:null);const r2=shb.querySelectorAll('.dr');if(r2[1])r2[1].outerHTML=colRow(own?own.c:null);bindRows(own,after);mkLabel();if(after)after();}
+function refreshRows(own,after){const rows=shb.querySelectorAll('.dr:not(.nxr)');if(rows[0])rows[0].outerHTML=dateRow(own?own.d:null);const r2=shb.querySelectorAll('.dr:not(.nxr)');if(r2[1])r2[1].outerHTML=colRow(own?own.c:null);bindRows(own,after);mkLabel();if(after)after();}
 setTimeout(()=>Object.keys(rooms).forEach(k=>{if(AP[k])AP[k].m.setIcon(apIcon(AP[k],k));}),0);
 const ptLayer=L.layerGroup(),ptMk={},STD=['／','×','ト','再','G'];
 let tmpPt=null,marking=false;
@@ -662,6 +664,7 @@ function editPt(id){
   document.getElementById('ms').onclick=()=>{const s=document.getElementById('ps').value.trim();if(!s){say('印が空です',3000);return;}p.s=s;p.n=document.getElementById('mt').value.trim();p.d=ed.d;p.c=ed.c;if(ed.nx)p.nx=ed.nx;else delete p.nx;savePts();drawPt(p);closeSheet();};
   document.getElementById('md').onclick=()=>{pts=pts.filter(x=>x.i!==id);savePts();dropPt(id);closeSheet();};
   document.getElementById('mv').onclick=()=>{closeSheet();movePt(p);};
+  lowRows(document.getElementById('mv'));
   document.getElementById('mc').onclick=closeSheet;
 }
 
