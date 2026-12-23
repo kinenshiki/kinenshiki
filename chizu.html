@@ -66,6 +66,7 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .nxd{color:#C62828;font-weight:800}
 .nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
+.lh{font-size:15px;line-height:1.55}.lh ol{padding-left:22px;margin:6px 0 12px}.lh li{margin:7px 0}.lh p{margin:6px 0}.lh .lw{background:#FFF3E0;border:1.5px solid #FFB74D;border-radius:10px;padding:8px 10px}
 #tos{position:fixed;inset:0;z-index:3000;background:rgba(20,30,50,.72);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 10px 10px}
 #tos .tb{background:#fff;width:100%;max-width:520px;border-radius:14px;padding:16px 16px 18px;max-height:calc(100% - 10px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #tos h2{margin:0 0 4px;font-size:20px}#tos .tl{margin:0 0 8px;font-size:13px;color:#546E7A}
@@ -444,17 +445,32 @@ document.getElementById('loc').addEventListener('click',()=>{
   if(!navigator.geolocation){say('この端末では現在地が使えません');return;}
   if(me&&watching!==null){map.setView(me.getLatLng(),Math.max(map.getZoom(),17));sayZone(me.getLatLng());return;}
   first=true;say('現在地をさがしています…',2500);
-  watching=navigator.geolocation.watchPosition(p=>{
+  const ok=p=>{
     const ll=[p.coords.latitude,p.coords.longitude];
     if(!me){me=L.marker(ll,{icon:meIcon,zIndexOffset:1000}).addTo(map);acc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.1}).addTo(map);}
     else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(p.coords.accuracy);}
     if(first){map.setView(ll,17);first=false;sayZone({lat:ll[0],lng:ll[1]});}
     document.getElementById('loc').classList.add('on');
-  },err=>{
+  };
+  const start=hi=>{watching=navigator.geolocation.watchPosition(ok,err=>{
     watching!==null&&navigator.geolocation.clearWatch(watching);watching=null;
-    say(err.code===1?'位置情報が許可されていません。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safariのウェブサイト」を「このAppの使用中」にしてください。':'現在地が取れませんでした。もう一度押してください。',9000);
-  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+    if(err.code!==1&&hi){say('現在地をさがしています…（少し時間がかかります）',6000);start(false);return;}
+    locHelp(err.code);
+  },{enableHighAccuracy:hi,maximumAge:hi?5000:60000,timeout:hi?20000:30000});};
+  start(true);
 });
+function locHelp(code){
+  const ua=navigator.userAgent,line=/ Line\//i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),home=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  let h='';
+  if(code!==1)h+='<p><b>現在地が取れませんでした。</b>建物の中や電波の弱い所では取れないことがあります。外に出て，もう一度右下の現在地ボタンを押してください。それでも出ないときは，下を確かめてください。</p>';
+  else h+='<p><b>位置情報が許可されていません。</b>下を上から順に確かめてください。</p>';
+  if(line)h+='<p class="lw">今，LINEの中の画面で開いています。LINEの中では現在地が出ないことがあります。右上か右下の「︙」や共有ボタンから「Safariで開く」「ブラウザで開く」を選んで，そちらで使ってください。</p>';
+  if(ios)h+='<ol><li>「設定」→「プライバシーとセキュリティ」→「位置情報サービス」を<b>オン</b>にする</li><li>同じ画面の下の「Safariのウェブサイト」を押して，<b>「このAppの使用中」</b>を選び，<b>「正確な位置情報」をオン</b>にする</li><li>「設定」→「アプリ」→「Safari」→「位置情報」を<b>「確認」か「許可」</b>にする（「拒否」だと出ません）</li>'+(home?'<li>それでも出ないときは，管理者に相談してください。ホーム画面のアイコンを消すと，付けた印も消えるので，自分では消さないでください</li>':'<li>Safariで開いているときは，アドレスバーの「ぁあ」（または左のマーク）→「Webサイトの設定」→「位置情報」を「許可」にする</li>')+'<li>最後に，この画面を閉じて現在地ボタンを押し，「許可」を選ぶ</li></ol>';
+  else h+='<ol><li>スマホの「設定」→「位置情報」を<b>オン</b>にする</li><li>「設定」→「アプリ」→「Chrome」→「権限」→「位置情報」を<b>「アプリの使用中のみ許可」</b>にし，「正確な位置情報」をオンにする</li><li>Chromeの右上「︙」→「設定」→「サイトの設定」→「位置情報」で，このサイトが「ブロック」に入っていたら「許可」に変える</li><li>最後に，この画面を閉じて現在地ボタンを押し，「許可」を選ぶ</li></ol>';
+  sht.innerHTML='現在地が出ないとき';
+  shb.innerHTML='<div class="lh">'+h+'</div><button type="button" class="btn sub" id="mc">閉じる</button>';
+  document.getElementById('mc').onclick=closeSheet;sheet.style.display='flex';
+}
 
 // メモを書く画面・メモ一覧
 const sheet=document.getElementById('sheet'),sht=document.getElementById('sht'),shb=document.getElementById('shb');
