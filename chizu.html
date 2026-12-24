@@ -733,7 +733,7 @@ function openList(){
   if(hs.length){h+='<div class="shh">自分で描いた家（'+hs.length+'軒）</div>'+hs.map(x=>`<div class="li" data-go="H:${esc(x.i)}"><b>${esc(zName(zoneOf(x)))}</b>${esc(x.d)}<br><small>押すとその場所へ</small></div>`).join('');}
   const rk=Object.keys(rooms),rn=rk.reduce((n,k)=>n+Object.keys(rooms[k]).length,0);
   const rvR=k=>Object.keys(rooms[k]).filter(id=>['再','G','／'].includes(mkKind(rooms[k][id].s))),rvk=rk.filter(k=>rvR(k).length),rvc=rvk.reduce((n,k)=>n+rvR(k).length,0);
-  h+='<div class="shh">部屋の再訪問（'+rvc+'件）</div>';
+  h+='<div class="shh">再訪問（'+rvc+'件）</div>';
   h+=rvk.length?rvk.map(k=>`<div class="li" data-go="A:${esc(k)}"><b>${esc(k)}</b>`+rvR(k).map(id=>{const r=rooms[k][id];return `<div class="rr">${esc(id.replace(/#\d+$/,''))}　<span style="color:${mkCol(r)};font-weight:800">${sxH(r.s)}</span>　<span class="rd">${esc(dShort(r.d))}</span>${r.n?'<br>'+esc(r.n):''}${r.nx?'<br>'+nxLabel(r.nx):''}</div>`;}).join('')+'<small>押すとその建物へ</small></div>').join(''):none('まだありません。部屋に「／」「再」「★」の印を付けると、ここに並びます。');
   if(rn>rvc)h+='<div class="shn" style="font-size:13px">断られた・留守などの記録（'+(rn-rvc)+'件）は、ここには出しません。地図のアパートを押すと見られます。</div>';
   if(ks.length||pts.length||rk.length||hs.length)h+='<button type="button" class="btn" id="mx">全部を書き出す（控えを取る）</button>';
