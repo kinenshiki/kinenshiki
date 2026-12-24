@@ -66,6 +66,7 @@ button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
 .nxd{color:#C62828;font-weight:800}
 .nxs{color:#1565C0;font-weight:700}
 #msg{z-index:2100;pointer-events:none}
+.li .rr{margin:5px 0;padding-top:5px;border-top:1px dashed #CFD8DC}.li .rr b{display:inline;font-size:inherit}.li .rr .rd{color:#546E7A;font-weight:700}
 .pp td b,.li .mkc b{font-size:inherit;display:inline}
 .lh{font-size:15px;line-height:1.55}.lh ol{padding-left:22px;margin:6px 0 12px}.lh li{margin:7px 0}.lh p{margin:6px 0}.lh .lw{background:#FFF3E0;border:1.5px solid #FFB74D;border-radius:10px;padding:8px 10px}
 #tos{position:fixed;inset:0;z-index:3000;background:rgba(20,30,50,.72);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 12px) 10px 10px}
@@ -731,8 +732,10 @@ function openList(){
   h+=zs.length?zs.map(z=>`<div class="li"${z?` data-go="z:${esc(z)}"`:''}><b>${esc(zName(z))}</b>${esc(ptCount(g[z]))}${z?'<br><small>押すとその区域へ</small>':''}<button type="button" class="btn sub" data-sum="${esc(z)}">この区域のまとめを送る</button><button type="button" class="btn del" data-clr="${esc(z)}">${z?'この区域の印を全部消す':'区域の外の印を全部消す'}</button></div>`).join(''):none('まだ印はありません。右下の「印」を押してから、地図の家を押すと付けられます。');
   if(hs.length){h+='<div class="shh">自分で描いた家（'+hs.length+'軒）</div>'+hs.map(x=>`<div class="li" data-go="H:${esc(x.i)}"><b>${esc(zName(zoneOf(x)))}</b>${esc(x.d)}<br><small>押すとその場所へ</small></div>`).join('');}
   const rk=Object.keys(rooms),rn=rk.reduce((n,k)=>n+Object.keys(rooms[k]).length,0);
-  h+='<div class="shh">部屋の記録（'+rn+'件）</div>';
-  h+=rk.length?rk.map(k=>`<div class="li" data-go="A:${esc(k)}"><b>${esc(k)}</b>${esc(roomText(k))}<br><small>押すとその建物へ</small></div>`).join(''):none('まだ記録はありません。アパートの丸い番号を押して、部屋を押すと記録できます。');
+  const rvR=k=>Object.keys(rooms[k]).filter(id=>['再','G','／'].includes(mkKind(rooms[k][id].s))),rvk=rk.filter(k=>rvR(k).length),rvc=rvk.reduce((n,k)=>n+rvR(k).length,0);
+  h+='<div class="shh">部屋の再訪問（'+rvc+'件）</div>';
+  h+=rvk.length?rvk.map(k=>`<div class="li" data-go="A:${esc(k)}"><b>${esc(k)}</b>`+rvR(k).map(id=>{const r=rooms[k][id];return `<div class="rr">${esc(id.replace(/#\d+$/,''))}　<span style="color:${mkCol(r)};font-weight:800">${sxH(r.s)}</span>　<span class="rd">${esc(dShort(r.d))}</span>${r.n?'<br>'+esc(r.n):''}${r.nx?'<br>'+nxLabel(r.nx):''}</div>`;}).join('')+'<small>押すとその建物へ</small></div>').join(''):none('まだありません。部屋に「／」「再」「★」の印を付けると、ここに並びます。');
+  if(rn>rvc)h+='<div class="shn" style="font-size:13px">断られた・留守などの記録（'+(rn-rvc)+'件）は、ここには出しません。地図のアパートを押すと見られます。</div>';
   if(ks.length||pts.length||rk.length||hs.length)h+='<button type="button" class="btn" id="mx">全部を書き出す（控えを取る）</button>';
   h+='<div class="shh">バックアップ</div><div class="shn">スマホを替えるときや、記録が消えたときのために。ホーム画面に追加して使うと消えにくくなります。</div><div class="row2"><button type="button" class="btn" id="bk">バックアップ作成</button><button type="button" class="btn sub" id="br">バックアップを復元</button></div>';
   h+='<button type="button" class="btn sub" id="mc">閉じる</button>';
